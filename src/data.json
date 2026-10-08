@@ -1,0 +1,55 @@
+[
+  {
+    "id": "1",
+    "name": "Set Vajilla Artesanal Arenisca (16 piezas)",
+    "description": "Cerámica gres esmaltada a mano con textura mineral mate. Incluye platos llanos, hondos y tazas para 4 comensales.",
+    "price": 115.0,
+    "originalPrice": 145.0,
+    "stock": 14,
+    "image": "/images/product5.jpg",
+    "category": "Mesa & Cocina",
+    "isPromotion": true
+  },
+  {
+    "id": "2",
+    "name": "Vela Aromática Botánica Ámbar & Sándalo",
+    "description": "Cera de soja 100% natural vertida a mano en vaso de vidrio ámbar con tapa de madera noble.",
+    "price": 28.0,
+    "stock": 35,
+    "image": "/images/product6.jpg",
+    "category": "Aromas & Velas",
+    "isPromotion": false
+  },
+  {
+    "id": "3",
+    "name": "Juego de Cubiertos Cobre & Ébano (24 piezas)",
+    "description": "Acero inoxidable pulido con acabado oro rosa y empuñadura ergonómica mate de alta durabilidad.",
+    "price": 78.0,
+    "originalPrice": 98.0,
+    "stock": 20,
+    "image": "/images/product2.jpg",
+    "category": "Mesa & Cocina",
+    "isPromotion": true
+  },
+  {
+    "id": "4",
+    "name": "Jarrón Cerámica Escultural Duna",
+    "description": "Pieza decorativa de formas orgánicas inspiradas en la naturaleza, textura porosa en tonalidad beige natural.",
+    "price": 34.0,
+    "stock": 22,
+    "image": "/images/product3.jpg",
+    "category": "Decoración",
+    "isPromotion": false
+  },
+  {
+    "id": "5",
+    "name": "Lámpara de Sobremesa Lino & Roble",
+    "description": "Iluminación cálida y difusa con base de madera maciza torneada y pantalla de lino orgánico crudo.",
+    "price": 49.0,
+    "originalPrice": 65.0,
+    "stock": 18,
+    "image": "/images/product4.jpg",
+    "category": "Iluminación",
+    "isPromotion": true
+  }
+]
