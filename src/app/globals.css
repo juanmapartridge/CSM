@@ -75,15 +75,9 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-}
-
-@media (max-width: 768px) {
-  body {
-    padding-bottom: 72px; /* Espacio para barra fija inferior */
-  }
 }
 
 a {
@@ -285,7 +279,7 @@ p {
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: rgba(250, 247, 242, 0.94);
+  background-color: rgba(250, 247, 242, 0.98);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-light);
@@ -848,74 +842,6 @@ p {
   background-color: #075E54;
 }
 
-/* ==========================================================================
-   STICKY MOBILE BOTTOM TAB BAR (< 768px)
-   ========================================================================== */
-.mobile-bottom-tabbar {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .mobile-bottom-tabbar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 62px;
-    background-color: rgba(250, 247, 242, 0.96);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--border-light);
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    z-index: 1000;
-    padding-bottom: env(safe-area-inset-bottom);
-    box-shadow: 0 -4px 15px rgba(40, 28, 18, 0.04);
-  }
-
-  .tabbar-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    color: var(--text-muted);
-    font-size: 0.68rem;
-    font-weight: 500;
-    padding: 6px 10px;
-    position: relative;
-  }
-
-  .tabbar-item.active {
-    color: var(--accent-terracotta);
-    font-weight: 700;
-  }
-
-  .tabbar-cart-icon-wrapper {
-    position: relative;
-  }
-
-  .tabbar-badge {
-    position: absolute;
-    top: -5px;
-    right: -8px;
-    background-color: var(--accent-terracotta);
-    color: #FFFFFF;
-    font-size: 0.62rem;
-    font-weight: 700;
-    width: 16px;
-    height: 16px;
-    border-radius: var(--radius-full);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .tabbar-whatsapp {
-    color: #25D366;
-  }
-}
 
 /* ==========================================================================
    HERO SECTION
