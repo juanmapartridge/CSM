@@ -3,30 +3,188 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+
+interface CartItem {
+  id: string;
+  code?: string;
+  name: string;
+  price: number;
+  image: string;
+  quantity: number;
+  category: string;
+  brand?: string;
+}
 
 export default function Header() {
   const pathname = usePathname();
   const [cartOpen, setCartOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Cart state persisted in localStorage
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  // Load cart from storage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('csm_cart');
+      if (saved) {
+        setCartItems(JSON.parse(saved));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Save cart to storage
+  useEffect(() => {
+    try {
+      localStorage.setItem('csm_cart', JSON.stringify(cartItems));
+    } catch {
+      // ignore
+    }
+  }, [cartItems]);
+
+  // Listen for add-to-cart events from ProductCard
+  useEffect(() => {
+    const handleAddToCartEvent = (e: Event) => {
+      const customEvent = e as CustomEvent<any>;
+      const product = customEvent.detail;
+      if (!product) return;
+
+      setCartItems(prev => {
+        const existing = prev.find(item => item.id === product.id);
+        if (existing) {
+          return prev.map(item => 
+            item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          );
+        }
+        return [...prev, {
+          id: product.id,
+          code: product.code,
+          name: product.name,
+          price: product.price,
+          image: product.image || '/images/bazar_cutlery.jpg',
+          quantity: 1,
+          category: product.category || 'Bazar',
+          brand: product.brand
+        }];
+      });
+
+      // Show toast
+      setToastMessage(`✓ ${product.name} agregado a tu bolsa`);
+      setTimeout(() => setToastMessage(null), 3200);
+    };
+
+    window.addEventListener('csm-add-to-cart', handleAddToCartEvent);
+    return () => window.removeEventListener('csm-add-to-cart', handleAddToCartEvent);
+  }, []);
+
+  // Close drawers on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setCartOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
+
+  const updateQuantity = (id: string, delta: number) => {
+    setCartItems(prev => {
+      return prev.map(item => {
+        if (item.id === id) {
+          const newQty = item.quantity + delta;
+          return newQty > 0 ? { ...item, quantity: newQty } : null;
+        }
+        return item;
+      }).filter(Boolean) as CartItem[];
+    });
+  };
+
+  const removeItem = (id: string) => {
+    setCartItems(prev => prev.filter(item => item.id !== id));
+  };
+
+  const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const cartSubtotal = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+  const formattedSubtotal = Math.round(cartSubtotal).toLocaleString('es-AR');
+
+  // WhatsApp checkout message generator:
+  // INCLUYE EL CÓDIGO INTERNO para que la vendedora identifique rápidamente el artículo
+  const getWhatsAppCheckoutUrl = () => {
+    if (cartItems.length === 0) {
+      return 'https://wa.me/5493472498510?text=Hola%20Casa%20Mucho%20M%C3%A1s%2C%20quisiera%20consultar%20por%20sus%20art%C3%ADculos%20de%20bazar.';
+    }
+    const itemsList = cartItems.map(i => {
+      const codePart = i.code ? `[Cód: ${i.code}] ` : '';
+      return `• ${i.quantity}x ${codePart}${i.name} - $${Math.round(i.price * i.quantity).toLocaleString('es-AR')}`;
+    }).join('%0A');
+    
+    const msg = `Hola Casa Mucho Más! Quisiera coordinar el siguiente pedido de bazar:%0A%0A${itemsList}%0A%0A*Total: $${formattedSubtotal}*%0A¿Tienen disponibilidad para coordinar entrega o retiro?`;
+    return `https://wa.me/5493472498510?text=${msg}`;
+  };
 
   return (
     <>
-      {/* Top Luxury Announcement Bar */}
-      <div className="announcement-bar">
-        <p className="announcement-text">
-          <span>ENVÍOS A TODO EL PAÍS</span>
-          <span className="bullet-sep">•</span>
-          <span>PIEZAS ARTESANALES & DISEÑO ATEMPORAL</span>
-          <span className="bullet-sep">•</span>
-          <span>3 Y 6 CUOTAS SIN INTERÉS</span>
-        </p>
-      </div>
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="cart-toast" role="status">
+          <div className="toast-content">
+            <span className="toast-icon">🛍️</span>
+            <span className="toast-text">{toastMessage}</span>
+            <button 
+              type="button" 
+              className="toast-action"
+              onClick={() => { setToastMessage(null); setCartOpen(true); }}
+            >
+              Ver bolsa
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Top Announcement Ribbon */}
+      <aside className="announcement-bar" aria-label="Información de envíos">
+        <div className="container announcement-inner">
+          <div className="announcement-marquee">
+            <span className="announcement-item">
+              <span className="ribbon-sparkle">✦</span> ENVÍOS A TODO EL PAÍS
+            </span>
+            <span className="bullet-sep">•</span>
+            <span className="announcement-item">
+              TIENDA DE BAZAR, COCINA & DECO
+            </span>
+            <span className="bullet-sep">•</span>
+            <span className="announcement-item">
+              PEDIDOS & CONSULTAS POR WHATSAPP
+            </span>
+          </div>
+        </div>
+      </aside>
 
       {/* Main Header */}
       <header className="header">
         <div className="container header-container">
-          {/* Left Nav */}
-          <nav className="nav-menu">
+          
+          {/* Mobile Hamburger Trigger */}
+          <div className="header-mobile-trigger">
+            <button 
+              type="button"
+              className="icon-touch-btn" 
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Abrir menú"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <line x1="3" y1="7" x2="21" y2="7"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="17" x2="15" y2="17"></line>
+              </svg>
+            </button>
+          </div>
+
+          {/* Desktop Navigation Links */}
+          <nav className="nav-menu" aria-label="Menú principal">
             <Link 
               href="/" 
               className={`nav-link ${pathname === '/' ? 'active' : ''}`}
@@ -37,7 +195,7 @@ export default function Header() {
               href="/productos" 
               className={`nav-link ${pathname === '/productos' ? 'active' : ''}`}
             >
-              Colección
+              Catálogo
             </Link>
             <Link 
               href="/ofertas" 
@@ -47,15 +205,16 @@ export default function Header() {
             </Link>
           </nav>
 
-          {/* Centered Brand Identity */}
-          <Link href="/" className="brand-logo" aria-label="Casa Mucho Más Home">
+          {/* Centered Brand Identity - Using casa_vtracer_transparent.svg */}
+          <Link href="/" className="brand-logo" aria-label="Casa Mucho Más - Inicio">
             <div className="logo-wrapper">
               <Image 
-                src="/images/logo.png" 
+                src="/casa_vtracer_transparent.svg" 
                 alt="Casa Mucho Más" 
-                width={120} 
-                height={120} 
+                width={130} 
+                height={65} 
                 priority
+                unoptimized
                 className="logo-image" 
               />
             </div>
@@ -63,35 +222,369 @@ export default function Header() {
 
           {/* Right Actions */}
           <div className="header-actions">
+            {/* Search Trigger */}
+            <button 
+              type="button"
+              className="icon-touch-btn hide-on-tiny"
+              onClick={() => setSearchOpen(!searchOpen)}
+              aria-label="Buscar artículos"
+              title="Buscar en el catálogo"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+
+            {/* Admin Badge */}
             <Link 
               href="/admin" 
               className={`admin-badge-btn ${pathname === '/admin' ? 'active' : ''}`}
-              title="Panel de Administración"
+              title="Panel de Administración y Stock"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="3" width="7" height="7"></rect>
                 <rect x="14" y="3" width="7" height="7"></rect>
                 <rect x="14" y="14" width="7" height="7"></rect>
                 <rect x="3" y="14" width="7" height="7"></rect>
               </svg>
-              <span>Gestión</span>
+              <span className="admin-btn-text">Gestión</span>
             </Link>
 
+            {/* Cart Trigger */}
             <button 
+              type="button"
               className="cart-icon-btn" 
-              onClick={() => setCartOpen(!cartOpen)}
-              aria-label="Carrito de compras"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Bolsa de compras con ${totalCartCount} artículos`}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-2z"></path>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
                 <path d="M16 10a4 4 0 0 1-8 0"></path>
               </svg>
-              <span className="cart-counter">2</span>
+              {totalCartCount > 0 && (
+                <span className="cart-counter">{totalCartCount}</span>
+              )}
             </button>
           </div>
         </div>
+
+        {/* Expandable Search Input Bar */}
+        {searchOpen && (
+          <div className="search-dropdown-bar container animate-fade-in">
+            <form 
+              action="/productos" 
+              method="GET" 
+              className="search-form-inner"
+              onSubmit={(e) => {
+                if (!searchQuery.trim()) e.preventDefault();
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input 
+                type="text" 
+                placeholder="Buscar vajilla, cocina, jarrones, velas..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                autoFocus
+                className="search-field"
+              />
+              <button 
+                type="button" 
+                className="search-close-btn"
+                onClick={() => setSearchOpen(false)}
+                aria-label="Cerrar buscador"
+              >
+                ✕
+              </button>
+            </form>
+          </div>
+        )}
       </header>
+
+      {/* Slide-out Mobile Menu Drawer */}
+      {mobileMenuOpen && (
+        <div className="drawer-overlay" onClick={() => setMobileMenuOpen(false)}>
+          <div 
+            className="mobile-drawer-panel" 
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menú de opciones"
+          >
+            <div className="drawer-header">
+              <div className="drawer-logo">
+                <Image 
+                  src="/casa_vtracer_transparent.svg" 
+                  alt="Casa Mucho Más" 
+                  width={110} 
+                  height={55} 
+                  unoptimized
+                />
+              </div>
+              <button 
+                type="button" 
+                className="drawer-close-btn" 
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Cerrar menú"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="drawer-body">
+              <nav className="mobile-nav-links">
+                <Link 
+                  href="/" 
+                  className={`mobile-nav-item ${pathname === '/' ? 'active' : ''}`}
+                >
+                  <span>Inicio</span>
+                  <span className="arrow-nav">→</span>
+                </Link>
+                <Link 
+                  href="/productos" 
+                  className={`mobile-nav-item ${pathname === '/productos' ? 'active' : ''}`}
+                >
+                  <span>Catálogo de Bazar</span>
+                  <span className="arrow-nav">→</span>
+                </Link>
+                <Link 
+                  href="/ofertas" 
+                  className={`mobile-nav-item ${pathname === '/ofertas' ? 'active' : ''}`}
+                >
+                  <span>Ofertas</span>
+                  <span className="arrow-nav">→</span>
+                </Link>
+                <Link 
+                  href="/admin" 
+                  className={`mobile-nav-item ${pathname === '/admin' ? 'active' : ''}`}
+                >
+                  <span>Gestión de Stock</span>
+                  <span className="arrow-nav">⚙</span>
+                </Link>
+              </nav>
+
+              <div className="drawer-assistance-card">
+                <span className="concierge-tag">ATENCIÓN & PEDIDOS</span>
+                <p>Consultanos stock, medidas o envíos directamente por WhatsApp.</p>
+                <a 
+                  href="https://wa.me/5493472498510?text=Hola%20Casa%20Mucho%20M%C3%A1s%2C%20quisiera%20consultar%20por%20los%20productos%20de%20bazar" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="btn-whatsapp-drawer"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.031 2C6.5 2 2 6.5 2 12.031c0 1.95.556 3.774 1.523 5.32L2.094 22l4.82-.996a10.02 10.02 0 0 0 5.117 1.398c5.531 0 10.031-4.5 10.031-10.031S17.562 2 12.031 2zm5.727 14.168c-.238.672-1.39 1.285-1.922 1.344-.504.055-.992.215-3.328-.707-2.617-1.035-4.32-3.691-4.453-3.867-.133-.176-1.074-1.426-1.074-2.723 0-1.297.684-1.934.926-2.195.242-.262.531-.328.707-.328.176 0 .352.004.504.012.164.008.383-.062.598.453.223.535.758 1.848.824 1.984.066.137.11.297.02.473-.09.176-.133.285-.266.441-.133.156-.277.348-.398.469-.133.133-.27.277-.117.543.152.266.684 1.129 1.469 1.828 1.012.902 1.867 1.184 2.133 1.316.266.133.422.11.578-.066.156-.176.664-.77.844-1.035.176-.266.355-.223.594-.133.242.09 1.531.723 1.797.855.266.133.441.199.508.312.066.113.066.656-.172 1.328z"/>
+                  </svg>
+                  Escribir a la Vendedora
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Slide-over Cart Drawer */}
+      {cartOpen && (
+        <div className="drawer-overlay" onClick={() => setCartOpen(false)}>
+          <aside 
+            className="cart-drawer-panel" 
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Bolsa de compras"
+          >
+            <div className="cart-drawer-header">
+              <div className="cart-drawer-title-row">
+                <span className="cart-title">Bolsa de Compras</span>
+                <span className="cart-badge-count">{totalCartCount}</span>
+              </div>
+              <button 
+                type="button" 
+                className="drawer-close-btn"
+                onClick={() => setCartOpen(false)}
+                aria-label="Cerrar bolsa"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Items list */}
+            <div className="cart-drawer-items">
+              {cartItems.length === 0 ? (
+                <div className="cart-empty-state">
+                  <span className="empty-cart-icon">🛍️</span>
+                  <h4>Tu bolsa está vacía</h4>
+                  <p>Explorá nuestro catálogo de bazar para seleccionar artículos.</p>
+                  <Link 
+                    href="/productos" 
+                    className="btn-primary"
+                    onClick={() => setCartOpen(false)}
+                  >
+                    Ver Catálogo
+                  </Link>
+                </div>
+              ) : (
+                cartItems.map((item) => (
+                  <div key={item.id} className="cart-item-row">
+                    <div className="cart-item-thumb">
+                      <Image 
+                        src={item.image || '/images/bazar_cutlery.jpg'} 
+                        alt={item.name} 
+                        width={70} 
+                        height={70} 
+                        className="cart-thumb-img"
+                      />
+                    </div>
+                    <div className="cart-item-info">
+                      <span className="cart-item-cat">
+                        {item.category || 'Bazar'}
+                      </span>
+                      <h5 className="cart-item-title">{item.name}</h5>
+
+                      <span className="cart-item-price">
+                        ${Math.round(item.price).toLocaleString('es-AR')}
+                      </span>
+                      
+                      <div className="cart-item-controls">
+                        <div className="qty-stepper">
+                          <button 
+                            type="button" 
+                            onClick={() => updateQuantity(item.id, -1)}
+                            aria-label="Reducir cantidad"
+                          >
+                            –
+                          </button>
+                          <span>{item.quantity}</span>
+                          <button 
+                            type="button" 
+                            onClick={() => updateQuantity(item.id, 1)}
+                            aria-label="Aumentar cantidad"
+                          >
+                            +
+                          </button>
+                        </div>
+                        <button 
+                          type="button" 
+                          className="cart-item-delete"
+                          onClick={() => removeItem(item.id)}
+                          aria-label="Eliminar artículo"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Footer Summary */}
+            {cartItems.length > 0 && (
+              <div className="cart-drawer-footer">
+                <div className="summary-row">
+                  <span>Subtotal</span>
+                  <span className="summary-value">${formattedSubtotal}</span>
+                </div>
+                
+                <div className="cart-checkout-actions">
+                  <a 
+                    href={getWhatsAppCheckoutUrl()}
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="btn-primary btn-whatsapp-checkout"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12.031 2C6.5 2 2 6.5 2 12.031c0 1.95.556 3.774 1.523 5.32L2.094 22l4.82-.996a10.02 10.02 0 0 0 5.117 1.398c5.531 0 10.031-4.5 10.031-10.031S17.562 2 12.031 2zm5.727 14.168c-.238.672-1.39 1.285-1.922 1.344-.504.055-.992.215-3.328-.707-2.617-1.035-4.32-3.691-4.453-3.867-.133-.176-1.074-1.426-1.074-2.723 0-1.297.684-1.934.926-2.195.242-.262.531-.328.707-.328.176 0 .352.004.504.012.164.008.383-.062.598.453.223.535.758 1.848.824 1.984.066.137.11.297.02.473-.09.176-.133.285-.266.441-.133.156-.277.348-.398.469-.133.133-.27.277-.117.543.152.266.684 1.129 1.469 1.828 1.012.902 1.867 1.184 2.133 1.316.266.133.422.11.578-.066.156-.176.664-.77.844-1.035.176-.266.355-.223.594-.133.242.09 1.531.723 1.797.855.266.133.441.199.508.312.066.113.066.656-.172 1.328z"/>
+                    </svg>
+                    Pedir por WhatsApp
+                  </a>
+                  <button 
+                    type="button" 
+                    className="btn-secondary"
+                    onClick={() => setCartOpen(false)}
+                  >
+                    Seguir viendo artículos
+                  </button>
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
+
+      {/* Sticky Mobile Bottom Navigation Bar */}
+      <nav className="mobile-bottom-tabbar" aria-label="Navegación móvil inferior">
+        <Link 
+          href="/" 
+          className={`tabbar-item ${pathname === '/' ? 'active' : ''}`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Inicio</span>
+        </Link>
+
+        <Link 
+          href="/productos" 
+          className={`tabbar-item ${pathname === '/productos' ? 'active' : ''}`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Catálogo</span>
+        </Link>
+
+        <Link 
+          href="/ofertas" 
+          className={`tabbar-item ${pathname === '/ofertas' ? 'active' : ''}`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>Ofertas</span>
+        </Link>
+
+        <button 
+          type="button" 
+          className="tabbar-item tabbar-cart-btn"
+          onClick={() => setCartOpen(true)}
+          aria-label="Abrir bolsa"
+        >
+          <div className="tabbar-cart-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-2z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            {totalCartCount > 0 && (
+              <span className="tabbar-badge">{totalCartCount}</span>
+            )}
+          </div>
+          <span>Bolsa</span>
+        </button>
+
+        <a 
+          href="https://wa.me/5493472498510?text=Hola%20Casa%20Mucho%20M%C3%A1s%2C%20quisiera%20consultar%20por%20sus%20productos%20de%20bazar" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="tabbar-item tabbar-whatsapp"
+          aria-label="Contactar por WhatsApp"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.031 2C6.5 2 2 6.5 2 12.031c0 1.95.556 3.774 1.523 5.32L2.094 22l4.82-.996a10.02 10.02 0 0 0 5.117 1.398c5.531 0 10.031-4.5 10.031-10.031S17.562 2 12.031 2zm5.727 14.168c-.238.672-1.39 1.285-1.922 1.344-.504.055-.992.215-3.328-.707-2.617-1.035-4.32-3.691-4.453-3.867-.133-.176-1.074-1.426-1.074-2.723 0-1.297.684-1.934.926-2.195.242-.262.531-.328.707-.328.176 0 .352.004.504.012.164.008.383-.062.598.453.223.535.758 1.848.824 1.984.066.137.11.297.02.473-.09.176-.133.285-.266.441-.133.156-.277.348-.398.469-.133.133-.27.277-.117.543.152.266.684 1.129 1.469 1.828 1.012.902 1.867 1.184 2.133 1.316.266.133.422.11.578-.066.156-.176.664-.77.844-1.035.176-.266.355-.223.594-.133.242.09 1.531.723 1.797.855.266.133.441.199.508.312.066.113.066.656-.172 1.328z"/>
+          </svg>
+          <span>WhatsApp</span>
+        </a>
+      </nav>
     </>
   );
 }

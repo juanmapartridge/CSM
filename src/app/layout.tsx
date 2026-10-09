@@ -1,12 +1,18 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import Header from './components/Header';
 import Link from 'next/link';
 import Image from 'next/image';
 
 export const metadata: Metadata = {
-  title: 'Casa Mucho Más | Bazar de Autor & Diseño de Interiores',
-  description: 'Curaduría exclusiva de vajilla artesanal, aromas botánicos, iluminación y objetos para un hogar con alma, calidez y distinción.',
+  title: 'Casa Mucho Más | Tienda Online',
+  description: 'Catálogo online de Casa Mucho Más. Artículos de bazar, hogar y novedades con envíos a todo el país y atención directa por WhatsApp.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({
@@ -20,78 +26,98 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link 
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" 
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" 
           rel="stylesheet" 
         />
       </head>
       <body>
         <Header />
-        <main className="main-content">{children}</main>
         
-        {/* Luxury Editorial Footer */}
+        <main className="main-content">
+          {children}
+        </main>
+        
+        {/* Footer */}
         <footer className="luxury-footer">
           <div className="container footer-grid">
+            {/* Brand column */}
             <div className="footer-col brand-col">
               <div className="footer-logo-wrapper">
                 <Image 
-                  src="/images/logo.png" 
+                  src="/casa_vtracer_transparent.svg" 
                   alt="Casa Mucho Más" 
-                  width={90} 
-                  height={90}
+                  width={140} 
+                  height={70}
+                  unoptimized
                   className="footer-logo-img"
                 />
               </div>
               <p className="footer-desc">
-                Objetos de autor pensados para vestir tu cotidianidad con nobleza, calidez y armonía. Un bazar contemporáneo con alma artesanal.
+                Tu tienda de artículos de bazar, hogar y novedades. Variedad en stock, atención personalizada y envíos coordinados a todo el país.
               </p>
               <div className="footer-socials">
-                <span className="social-pill">Instagram</span>
-                <span className="social-pill">Pinterest</span>
-                <span className="social-pill">WhatsApp</span>
+                <a 
+                  href="https://wa.me/5493472498510?text=Hola%20Casa%20Mucho%20M%C3%A1s%2C%20quisiera%20hacer%20una%20consulta" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="social-pill whatsapp"
+                >
+                  WhatsApp Directo
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="social-pill">
+                  Instagram
+                </a>
               </div>
             </div>
 
+            {/* Navigation */}
             <div className="footer-col">
               <h4 className="footer-heading">Navegación</h4>
               <ul className="footer-links">
                 <li><Link href="/">Inicio</Link></li>
-                <li><Link href="/productos">Colección Completa</Link></li>
-                <li><Link href="/ofertas">Piezas Destacadas</Link></li>
-                <li><Link href="/admin">Panel de Administración</Link></li>
+                <li><Link href="/productos">Catálogo Completo</Link></li>
+                <li><Link href="/ofertas">Ofertas</Link></li>
+                <li><Link href="/admin">Panel de Stock</Link></li>
               </ul>
             </div>
 
+            {/* Atención */}
             <div className="footer-col">
-              <h4 className="footer-heading">Espacios & Líneas</h4>
+              <h4 className="footer-heading">Atención & Envíos</h4>
               <ul className="footer-links">
-                <li><Link href="/productos">Mesa & Cocina Gourmet</Link></li>
-                <li><Link href="/productos">Velas Botánicas & Aromas</Link></li>
-                <li><Link href="/productos">Iluminación Cálida</Link></li>
-                <li><Link href="/productos">Cerámica Escultórica</Link></li>
+                <li><span>Envíos a todo el país</span></li>
+                <li><span>Pedidos por WhatsApp</span></li>
+                <li><span>Pagos en Pesos Argentinos</span></li>
+                <li><Link href="/admin">Cargar Backup de Stock</Link></li>
               </ul>
             </div>
 
+            {/* Contacto directo */}
             <div className="footer-col newsletter-col">
-              <h4 className="footer-heading">El Club Casa M</h4>
-              <p className="newsletter-text">Suscríbete para recibir lanzamientos de lotes limitados, catálogos estacionales e invitaciones privadas.</p>
-              <form className="footer-newsletter-form" onSubmit={undefined}>
-                <input 
-                  type="email" 
-                  placeholder="Tu correo electrónico..." 
-                  className="newsletter-input" 
-                  aria-label="Correo para newsletter"
-                />
-                <button type="button" className="newsletter-btn">Unirme</button>
-              </form>
+              <h4 className="footer-heading">Contacto Rápido</h4>
+              <p className="newsletter-text">
+                ¿Tenés dudas sobre algún artículo o querés consultar disponibilidad de colores y modelos? Escribinos directamente al WhatsApp <strong>3472-498510</strong>.
+              </p>
+              <a 
+                href="https://wa.me/5493472498510?text=Hola%20Casa%20Mucho%20M%C3%A1s%2C%20quisiera%20consultar%20por%20los%20art%C3%ADculos"
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="btn-primary"
+                style={{ width: '100%', textAlign: 'center' }}
+              >
+                Escribir por WhatsApp (3472-498510)
+              </a>
             </div>
           </div>
 
           <div className="container footer-bottom">
-            <p className="footer-copy">© 2026 Casa Mucho Más. Todos los derechos reservados. Curaduría y diseño independiente.</p>
+            <p className="footer-copy">
+              © 2026 Casa Mucho Más. Catálogo y Tienda Online.
+            </p>
             <div className="footer-bottom-badges">
-              <span>Diseño & Confort</span>
+              <span>Envíos a Todo el País</span>
               <span>•</span>
-              <span>Hecho con Dedicación</span>
+              <span>Atención por WhatsApp</span>
             </div>
           </div>
         </footer>

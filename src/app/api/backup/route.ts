@@ -1,14 +1,25 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs/promises';
-import path from 'path';
+import { getProductsData, saveProductsData } from '@/lib/dataStorage';
+import { isAuthenticatedServer } from '@/lib/auth';
 
-const dataFilePath = path.join(process.cwd(), 'src/data.json');
-
-// GET: Descargar backup de la base de datos
+// GET: Descargar backup de la base de datos (Protegido para administrador)
 export async function GET() {
+  const isAuth = await isAuthenticatedServer();
+  if (!isAuth) {
+    return NextResponse.json({ error: 'No autorizado. Iniciá sesión como administrador.' }, { status: 401 });
+  }
+
   try {
-    const data = await fs.readFile(dataFilePath, 'utf8');
-    return new NextResponse(data, {
+    const products = await getProductsData();
+    
+    // Devolvemos el formato estándar con clave stock para compatibilidad total
+    const backupPayload = {
+      timestamp: new Date().toISOString(),
+      count: products.length,
+      stock: products
+    };
+
+    return new NextResponse(JSON.stringify(backupPayload, null, 2), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
@@ -20,32 +31,95 @@ export async function GET() {
   }
 }
 
-// POST: Cargar backup completo desde un archivo JSON
+// POST: Cargar backup desde un archivo JSON (Protegido para administrador)
 export async function POST(request: Request) {
+  const isAuth = await isAuthenticatedServer();
+  if (!isAuth) {
+    return NextResponse.json({ error: 'No autorizado. Iniciá sesión como administrador.' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
     
-    // Body can be an array of products
-    if (!Array.isArray(body)) {
-      return NextResponse.json({ error: 'El formato debe ser un array de productos' }, { status: 400 });
+    // Detectar array de productos en diferentes formatos de backup comunes
+    let rawItems: any[] = [];
+
+    if (Array.isArray(body)) {
+      rawItems = body;
+    } else if (body && Array.isArray(body.stock)) {
+      rawItems = body.stock;
+    } else if (body && Array.isArray(body.products)) {
+      rawItems = body.products;
+    } else if (body && Array.isArray(body.articulos)) {
+      rawItems = body.articulos;
+    } else {
+      return NextResponse.json({ 
+        error: 'El formato de archivo no es válido. Debe contener un array o un objeto con la propiedad "stock".' 
+      }, { status: 400 });
     }
 
-    // Validate minimum product structure
-    const validatedProducts = body.map((p, idx) => ({
-      id: p.id ? String(p.id) : (Date.now() + idx).toString(),
-      name: p.name || 'Producto sin nombre',
-      description: p.description || '',
-      price: Number(p.price) || 0,
-      originalPrice: p.originalPrice ? Number(p.originalPrice) : undefined,
-      stock: Number(p.stock) || 0,
-      image: p.image || '/images/product5.jpg',
-      category: p.category || 'General',
-      isPromotion: Boolean(p.isPromotion)
-    }));
+    if (rawItems.length === 0) {
+      return NextResponse.json({ error: 'El archivo no contiene productos.' }, { status: 400 });
+    }
 
-    await fs.writeFile(dataFilePath, JSON.stringify(validatedProducts, null, 2));
-    return NextResponse.json({ success: true, count: validatedProducts.length, data: validatedProducts });
+    // Normalizar estructura sin asumir datos inventados
+    const normalizedProducts = rawItems.map((p, idx) => {
+      const code = p.code ? String(p.code).trim() : '';
+      const id = code || (p.id ? String(p.id) : `prod-${Date.now()}-${idx}`);
+      const name = p.name ? String(p.name).trim() : 'Artículo sin nombre';
+      const category = p.category ? String(p.category).trim() : 'General';
+      const subcategory = p.subcategory ? String(p.subcategory).trim() : '';
+      const brand = p.brand ? String(p.brand).trim() : '';
+      const color = p.color ? String(p.color).trim() : '';
+      const size = p.size ? String(p.size).trim() : '';
+      const supplier = p.supplier ? String(p.supplier).trim() : '';
+      
+      // Stock quantity
+      const stock = typeof p.qty !== 'undefined' ? Number(p.qty) : (Number(p.stock) || 0);
+
+      // Precio en pesos
+      const price = Number(p.price) || 0;
+      const originalPrice = p.originalPrice ? Number(p.originalPrice) : undefined;
+
+      // Descripción basada en datos reales
+      const autoDescription = p.description 
+        ? String(p.description) 
+        : [brand, subcategory || category, color ? `Color: ${color}` : '', size ? `Talle: ${size}` : '']
+            .filter(Boolean)
+            .join(' • ');
+
+      // Imagen existente o fallback
+      const image = p.image || '/images/bazar_cutlery.jpg';
+
+      return {
+        id,
+        code,
+        name,
+        description: autoDescription,
+        price,
+        originalPrice,
+        stock,
+        qty: stock,
+        category,
+        subcategory,
+        brand,
+        color,
+        size,
+        supplier,
+        image,
+        isPromotion: Boolean(p.isPromotion)
+      };
+    });
+
+    await saveProductsData(normalizedProducts);
+    
+    return NextResponse.json({ 
+      success: true, 
+      count: normalizedProducts.length, 
+      data: normalizedProducts 
+    });
   } catch (error) {
-    return NextResponse.json({ error: 'Error procesando el backup JSON' }, { status: 500 });
+    console.error('Error procesando backup:', error);
+    return NextResponse.json({ error: 'Error al procesar el archivo JSON' }, { status: 500 });
   }
 }

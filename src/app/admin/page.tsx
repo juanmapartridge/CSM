@@ -1,46 +1,122 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
+import Link from 'next/link';
 
 interface Product {
   id: string;
+  code?: string;
   name: string;
-  description: string;
+  description?: string;
   price: number;
   originalPrice?: number;
   stock: number;
+  qty?: number;
   image: string;
   category: string;
+  subcategory?: string;
+  brand?: string;
   isPromotion: boolean;
 }
 
 export default function AdminPanel() {
+  // Authentication State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState<boolean>(true);
+  const [passwordInput, setPasswordInput] = useState<string>('');
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string>('');
+  const [rememberDevice, setRememberDevice] = useState<boolean>(true);
+  const [showChangePassModal, setShowChangePassModal] = useState<boolean>(false);
+
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const backupFileInputRef = useRef<HTMLInputElement>(null);
+  const photoFileInputRef = useRef<HTMLInputElement>(null);
 
   // Form State
   const [formData, setFormData] = useState({
+    code: '',
     name: '',
     description: '',
+    category: 'Mesa & Cocina',
+    subcategory: '',
+    brand: 'CASA M',
     price: '',
     originalPrice: '',
     stock: '',
     image: '',
-    category: 'Mesa & Cocina',
     isPromotion: false
   });
 
+  // Check saved authentication on mount
   useEffect(() => {
-    fetchProducts();
+    const checkAuthStatus = async () => {
+      try {
+        const res = await fetch('/api/auth');
+        const data = await res.json();
+        if (data.authenticated) {
+          setIsAuthenticated(true);
+        }
+      } catch (e) {
+        console.error('Error al verificar sesión:', e);
+      } finally {
+        setIsCheckingAuth(false);
+      }
+    };
+    checkAuthStatus();
   }, []);
+
+  // Fetch products only once authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchProducts();
+    }
+  }, [isAuthenticated]);
 
   const showNotification = (message: string, type: 'success' | 'error' = 'success') => {
     setNotification({ message, type });
-    setTimeout(() => setNotification(null), 4000);
+    setTimeout(() => setNotification(null), 4500);
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanInput = passwordInput.trim();
+    if (!cleanInput) return;
+
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: cleanInput })
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setIsAuthenticated(true);
+        setAuthError('');
+        setPasswordInput('');
+        showNotification('✓ Bienvenido al Panel de Autogestión');
+      } else {
+        setAuthError(data.error || 'Contraseña incorrecta. Por favor verificá los datos ingresados.');
+      }
+    } catch (err) {
+      setAuthError('Error de conexión al autenticar. Intentá nuevamente.');
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth', { method: 'DELETE' });
+    } catch (e) {}
+    setIsAuthenticated(false);
+    setPasswordInput('');
+    showNotification('Sesión finalizada');
   };
 
   const fetchProducts = async () => {
@@ -50,7 +126,7 @@ export default function AdminPanel() {
       const data = await res.json();
       setProducts(data);
     } catch (error) {
-      console.error("Error fetching products", error);
+      console.error("Error cargando productos", error);
       showNotification('Error al cargar productos', 'error');
     }
     setLoading(false);
@@ -64,23 +140,55 @@ export default function AdminPanel() {
     }));
   };
 
+  // Subida de imagen al servidor local (/api/upload -> /public/uploads/)
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    const data = new FormData();
+    data.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: data
+      });
+      const result = await res.json();
+
+      if (res.ok && result.url) {
+        setFormData(prev => ({ ...prev, image: result.url }));
+        showNotification('✓ Foto subida con éxito');
+      } else {
+        showNotification(result.error || 'Error al subir la foto', 'error');
+      }
+    } catch (err) {
+      showNotification('Error al conectar con el servidor', 'error');
+    }
+    setUploadingImage(false);
+    if (photoFileInputRef.current) photoFileInputRef.current.value = '';
+  };
+
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
     setFormData({
+      code: product.code || '',
       name: product.name,
-      description: product.description,
-      price: product.price.toString(),
+      description: product.description || '',
+      category: product.category || 'Mesa & Cocina',
+      subcategory: product.subcategory || '',
+      brand: product.brand || 'CASA M',
+      price: product.price ? product.price.toString() : '',
       originalPrice: product.originalPrice ? product.originalPrice.toString() : '',
-      stock: product.stock.toString(),
-      image: product.image,
-      category: product.category,
+      stock: (typeof product.qty !== 'undefined' ? product.qty : product.stock || 0).toString(),
+      image: product.image || '',
       isPromotion: product.isPromotion || false
     });
-    window.scrollTo({ top: 300, behavior: 'smooth' });
+    window.scrollTo({ top: 320, behavior: 'smooth' });
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`¿Eliminar definitivamente "${name}" del catálogo?`)) return;
+    if (!confirm(`¿Eliminar definitivamente "${name}"?`)) return;
     try {
       const res = await fetch(`/api/products?id=${id}`, { method: 'DELETE' });
       if (res.ok) {
@@ -92,14 +200,36 @@ export default function AdminPanel() {
     }
   };
 
+  // Ajuste rápido de stock (+1 / -1) desde la lista
+  const handleQuickStockChange = async (product: Product, delta: number) => {
+    const currentStock = typeof product.qty !== 'undefined' ? product.qty : product.stock || 0;
+    const newStock = Math.max(0, currentStock + delta);
+
+    try {
+      const res = await fetch('/api/products', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...product, stock: newStock, qty: newStock })
+      });
+      if (res.ok) {
+        setProducts(prev => prev.map(p => p.id === product.id ? { ...p, stock: newStock, qty: newStock } : p));
+      }
+    } catch (err) {
+      showNotification('Error actualizando stock', 'error');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    const stockVal = parseInt(formData.stock, 10) || 0;
     const payload = {
       ...formData,
-      price: parseFloat(formData.price),
+      price: parseFloat(formData.price) || 0,
       originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
-      stock: parseInt(formData.stock, 10),
+      stock: stockVal,
+      qty: stockVal,
+      image: formData.image || '/images/bazar_cutlery.jpg'
     };
 
     try {
@@ -110,7 +240,7 @@ export default function AdminPanel() {
           body: JSON.stringify({ ...payload, id: editingProduct.id })
         });
         if (res.ok) {
-          showNotification('Producto modificado con éxito');
+          showNotification('✓ Artículo modificado con éxito');
         }
       } else {
         const res = await fetch('/api/products', {
@@ -119,27 +249,30 @@ export default function AdminPanel() {
           body: JSON.stringify(payload)
         });
         if (res.ok) {
-          showNotification('Nuevo producto añadido al catálogo');
+          showNotification('✓ Nuevo artículo agregado al catálogo');
         }
       }
       
       resetForm();
       fetchProducts();
     } catch (error) {
-      showNotification('Error guardando el producto', 'error');
+      showNotification('Error guardando el artículo', 'error');
     }
   };
 
   const resetForm = () => {
     setEditingProduct(null);
     setFormData({
+      code: '',
       name: '',
       description: '',
+      category: 'Mesa & Cocina',
+      subcategory: '',
+      brand: 'CASA M',
       price: '',
       originalPrice: '',
       stock: '',
       image: '',
-      category: 'Mesa & Cocina',
       isPromotion: false
     });
   };
@@ -164,22 +297,148 @@ export default function AdminPanel() {
         });
         const data = await res.json();
         if (res.ok) {
-          showNotification(`¡Backup cargado con éxito! Se importaron ${data.count} productos.`);
+          showNotification(`¡Stock cargado con éxito! Se importaron ${data.count} artículos.`);
           fetchProducts();
         } else {
           showNotification(data.error || 'Error importando el archivo', 'error');
         }
       } catch (err) {
-        showNotification('Archivo JSON inválido', 'error');
+        showNotification('El archivo no es un JSON válido', 'error');
       }
     };
     reader.readAsText(file);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (backupFileInputRef.current) backupFileInputRef.current.value = '';
   };
 
+  // Filtrado de la lista en admin
+  const filteredProducts = products.filter(p => {
+    const q = searchTerm.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      p.name.toLowerCase().includes(q) ||
+      (p.code && p.code.toLowerCase().includes(q)) ||
+      (p.category && p.category.toLowerCase().includes(q))
+    );
+  });
+
   // KPIs
-  const totalStockCount = products.reduce((acc, p) => acc + (p.stock || 0), 0);
-  const promoCount = products.filter(p => p.isPromotion).length;
+  const totalStockCount = products.reduce((acc, p) => acc + (typeof p.qty !== 'undefined' ? p.qty : p.stock || 0), 0);
+  const outOfStockCount = products.filter(p => (typeof p.qty !== 'undefined' ? p.qty : p.stock || 0) <= 0).length;
+
+  // Verificando autenticación inicial
+  if (isCheckingAuth) {
+    return (
+      <div className="admin-loading-container">
+        <div className="admin-spinner"></div>
+        <p>Verificando acceso a Autogestión...</p>
+      </div>
+    );
+  }
+
+  // Pantalla de Login protegida por contraseña
+  if (!isAuthenticated) {
+    return (
+      <div className="admin-auth-wrapper">
+        <div className="admin-auth-card">
+          <div className="admin-auth-header">
+            <div className="auth-logo-badge">
+              <img 
+                src="/casa_vtracer_transparent.svg" 
+                alt="Casa Mucho Más" 
+                className="auth-logo-img"
+              />
+            </div>
+            <span className="section-eyebrow">ACCESO EXCLUSIVO</span>
+            <h1 className="auth-title">Panel de Autogestión</h1>
+            <p className="auth-subtitle">
+              Ingresá la contraseña para gestionar el catálogo de bazar, fotos, precios y stock.
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="auth-form">
+            <div className="auth-field">
+              <label htmlFor="admin-password">Contraseña de Acceso</label>
+              <div className="auth-input-group">
+                <input 
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'} 
+                  value={passwordInput} 
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    if (authError) setAuthError('');
+                  }} 
+                  placeholder="Escribí la contraseña..."
+                  autoComplete="current-password"
+                  autoFocus
+                  required
+                  className="auth-input"
+                />
+                <button 
+                  type="button" 
+                  onClick={() => setShowPassword(!showPassword)} 
+                  className="btn-toggle-eye"
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                  title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                >
+                  {showPassword ? (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  ) : (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  )}
+                </button>
+              </div>
+
+              {authError && (
+                <div className="auth-error-banner">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                  <span>{authError}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="auth-options">
+              <label className="auth-remember-label">
+                <input 
+                  type="checkbox" 
+                  checked={rememberDevice} 
+                  onChange={(e) => setRememberDevice(e.target.checked)} 
+                />
+                <span>Recordar sesión en este celular / dispositivo</span>
+              </label>
+            </div>
+
+            <button type="submit" className="btn-primary auth-btn-submit">
+              <span>Ingresar a Autogestión</span>
+              <span className="btn-arrow">→</span>
+            </button>
+          </form>
+
+          <div className="auth-helper-strip">
+            <div className="helper-hint">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </div>
+            <Link href="/" className="auth-back-link">
+              ← Volver al sitio público
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="admin-container container">
@@ -190,13 +449,56 @@ export default function AdminPanel() {
         </div>
       )}
 
+      {/* Top Admin User Bar */}
+      <div className="admin-user-bar">
+        <div className="admin-user-status">
+          <span className="status-dot"></span>
+          <span className="status-label">Autogestión Activa</span>
+          <span className="status-badge">Dueña / Vendedora</span>
+        </div>
+        <div className="admin-user-actions">
+          <button 
+            type="button" 
+            onClick={() => setShowChangePassModal(true)} 
+            className="btn-user-action"
+            title="Cambiar contraseña de acceso"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 2l-2 2m-2-2l2 2M3 13l2-2m-2 2l2 2m7-9l7 7-3 3-7-7 3-3z"></path>
+              <circle cx="7.5" cy="16.5" r="4.5"></circle>
+            </svg>
+            <span>Cambiar Clave</span>
+          </button>
+          <Link href="/" className="btn-user-action" title="Ver la tienda como cliente">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>Ver Tienda</span>
+          </Link>
+          <button 
+            type="button" 
+            onClick={handleLogout} 
+            className="btn-user-logout"
+            title="Cerrar sesión"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+
       {/* Header */}
       <div className="admin-header">
         <div>
-          <span className="section-eyebrow">ESTUDIO DE GESTIÓN</span>
-          <h1 className="admin-title">Panel de Control de Inventario</h1>
+          <span className="section-eyebrow">PANEL DE GESTIÓN</span>
+          <h1 className="admin-title">Inventario & Catálogo de Bazar</h1>
           <p className="admin-subtitle">
-            Administra stock, precios de venta, piezas destacadas e integra backups de catálogo.
+            Cargá artículos, actualizá fotos desde tu dispositivo y administrá precios y stock para la vendedora y clientes.
           </p>
         </div>
 
@@ -204,35 +506,37 @@ export default function AdminPanel() {
         <div className="admin-backup-actions">
           <input 
             type="file" 
-            ref={fileInputRef} 
+            ref={backupFileInputRef} 
             onChange={handleImportBackup} 
             accept=".json" 
             style={{ display: 'none' }} 
           />
           <button 
             type="button" 
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => backupFileInputRef.current?.click()}
             className="btn-backup-import"
+            title="Importar archivo JSON de stock"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
               <line x1="12" y1="3" x2="12" y2="15"></line>
             </svg>
-            Cargar Backup .JSON
+            <strong>Subir Backup .JSON</strong>
           </button>
           
           <button 
             type="button" 
             onClick={handleExportBackup}
             className="btn-backup-export"
+            title="Descargar copia del stock actual"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            Exportar Copia .JSON
+            Descargar .JSON
           </button>
         </div>
       </div>
@@ -240,19 +544,21 @@ export default function AdminPanel() {
       {/* KPI Cards */}
       <div className="kpi-grid">
         <div className="kpi-card">
-          <span className="kpi-label">Productos Activos</span>
+          <span className="kpi-label">Artículos Registrados</span>
           <span className="kpi-value">{products.length}</span>
-          <span className="kpi-hint">Líneas en catálogo</span>
+          <span className="kpi-hint">Variedades en catálogo</span>
         </div>
         <div className="kpi-card">
-          <span className="kpi-label">Unidades en Stock</span>
+          <span className="kpi-label">Stock Total</span>
           <span className="kpi-value">{totalStockCount}</span>
-          <span className="kpi-hint">Disponibles en taller</span>
+          <span className="kpi-hint">Unidades disponibles</span>
         </div>
         <div className="kpi-card">
-          <span className="kpi-label">Piezas en Promoción</span>
-          <span className="kpi-value">{promoCount}</span>
-          <span className="kpi-hint">Con descuento activo</span>
+          <span className="kpi-label">Artículos Sin Stock</span>
+          <span className="kpi-value" style={{ color: outOfStockCount > 0 ? '#C0392B' : 'inherit' }}>
+            {outOfStockCount}
+          </span>
+          <span className="kpi-hint">Para reposición</span>
         </div>
       </div>
 
@@ -261,39 +567,91 @@ export default function AdminPanel() {
         {/* Editor Form */}
         <section className="admin-form-panel">
           <div className="form-panel-header">
-            <h3>{editingProduct ? 'Editar Pieza' : 'Ingresar Nueva Pieza'}</h3>
+            <h3>{editingProduct ? 'Editar Artículo' : 'Nuevo Artículo de Bazar'}</h3>
             {editingProduct && (
-              <span className="editing-tag">Modificando ID: {editingProduct.id}</span>
+              <span className="editing-tag">Cód: {editingProduct.code || editingProduct.id}</span>
             )}
           </div>
 
           <form onSubmit={handleSubmit} className="admin-form">
+            <div className="form-row">
+              <div className="form-group">
+                <label>Código Interno (SKU / Taller)</label>
+                <input 
+                  type="text" 
+                  name="code" 
+                  value={formData.code} 
+                  onChange={handleInputChange} 
+                  placeholder="Ej. BZ-101" 
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Categoría</label>
+                <select name="category" value={formData.category} onChange={handleInputChange}>
+                  <option value="Mesa & Cocina">Mesa & Cocina</option>
+                  <option value="Decoración">Decoración</option>
+                  <option value="Aromas & Velas">Aromas & Velas</option>
+                  <option value="Iluminación">Iluminación</option>
+                  <option value="Organización">Organización</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+            </div>
+
             <div className="form-group">
-              <label>Nombre del Producto</label>
+              <label>Nombre del Producto *</label>
               <input 
                 type="text" 
                 required 
                 name="name" 
                 value={formData.name} 
                 onChange={handleInputChange} 
-                placeholder="Ej. Set Vajilla Mineral" 
+                placeholder="Ej. Set Vajilla Arenisca (16 piezas)" 
               />
             </div>
 
             <div className="form-row">
               <div className="form-group">
-                <label>Categoría</label>
-                <select name="category" value={formData.category} onChange={handleInputChange}>
-                  <option value="Mesa & Cocina">Mesa & Cocina</option>
-                  <option value="Aromas & Velas">Aromas & Velas</option>
-                  <option value="Decoración">Decoración</option>
-                  <option value="Iluminación">Iluminación</option>
-                  <option value="Textiles">Textiles</option>
-                </select>
+                <label>Subcategoría (opcional)</label>
+                <input 
+                  type="text" 
+                  name="subcategory" 
+                  value={formData.subcategory} 
+                  onChange={handleInputChange} 
+                  placeholder="Ej. Vajilla, Cubertería, Jarrones" 
+                />
               </div>
 
               <div className="form-group">
-                <label>Stock Disponible</label>
+                <label>Marca / Fabricante</label>
+                <input 
+                  type="text" 
+                  name="brand" 
+                  value={formData.brand} 
+                  onChange={handleInputChange} 
+                  placeholder="Ej. CASA M" 
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Precio en Pesos ($) *</label>
+                <input 
+                  type="number" 
+                  step="1" 
+                  min="0" 
+                  required 
+                  name="price" 
+                  value={formData.price} 
+                  onChange={handleInputChange} 
+                  placeholder="Ej. 68000" 
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Unidades en Stock *</label>
                 <input 
                   type="number" 
                   min="0" 
@@ -301,69 +659,91 @@ export default function AdminPanel() {
                   name="stock" 
                   value={formData.stock} 
                   onChange={handleInputChange} 
-                  placeholder="Ej. 15" 
-                />
-              </div>
-            </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label>Precio de Venta ($)</label>
-                <input 
-                  type="number" 
-                  step="0.01" 
-                  min="0" 
-                  required 
-                  name="price" 
-                  value={formData.price} 
-                  onChange={handleInputChange} 
-                  placeholder="Ej. 85.00" 
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Precio Anterior (Opcional $)</label>
-                <input 
-                  type="number" 
-                  step="0.01" 
-                  min="0" 
-                  name="originalPrice" 
-                  value={formData.originalPrice} 
-                  onChange={handleInputChange} 
-                  placeholder="Tachar si hay oferta" 
+                  placeholder="Ej. 12" 
                 />
               </div>
             </div>
 
             <div className="form-group">
-              <label>URL de la Fotografía</label>
+              <label>Precio Anterior (Opcional $ para mostrar oferta tachada)</label>
               <input 
-                type="text" 
-                required 
-                name="image" 
-                value={formData.image} 
+                type="number" 
+                step="1" 
+                min="0" 
+                name="originalPrice" 
+                value={formData.originalPrice} 
                 onChange={handleInputChange} 
-                placeholder="/images/product5.jpg" 
+                placeholder="Tachar si hay descuento" 
               />
-              <span className="input-tip">Puedes utilizar rutas locales como /images/product5.jpg o enlaces web HTTPS.</span>
             </div>
 
-            {formData.image && (
-              <div className="form-image-preview">
-                <span>Vista previa:</span>
-                <img src={formData.image} alt="Preview" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+            {/* SECCIÓN DE FOTO: SUBIDA DIRECTA DE ARCHIVO + URL */}
+            <div className="form-group photo-upload-box">
+              <label>Fotografía del Artículo</label>
+              <div className="photo-actions-row">
+                <input 
+                  type="file" 
+                  ref={photoFileInputRef} 
+                  onChange={handlePhotoUpload} 
+                  accept="image/*" 
+                  style={{ display: 'none' }} 
+                />
+                <button 
+                  type="button" 
+                  onClick={() => photoFileInputRef.current?.click()}
+                  className="btn-upload-photo"
+                  disabled={uploadingImage}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                  <span>{uploadingImage ? 'Subiendo foto...' : 'Subir Foto desde Celular / PC'}</span>
+                </button>
               </div>
-            )}
+
+              <div style={{ marginTop: '8px' }}>
+                <input 
+                  type="text" 
+                  name="image" 
+                  value={formData.image} 
+                  onChange={handleInputChange} 
+                  placeholder="o pegá la ruta: /images/bazar_cutlery.jpg o enlace https://" 
+                />
+              </div>
+
+              {formData.image && (
+                <div className="photo-preview-card">
+                  <span>Vista previa:</span>
+                  <div className="preview-img-container">
+                    <img 
+                      src={formData.image} 
+                      alt="Preview" 
+                      onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} 
+                    />
+                    <button 
+                      type="button" 
+                      className="btn-remove-photo"
+                      onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
+                      title="Quitar foto"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <div className="form-group">
-              <label>Descripción / Detalles Artesanales</label>
+              <label>Descripción corta / detalles del producto</label>
               <textarea 
-                required 
-                rows={3} 
+                rows={2}
                 name="description" 
                 value={formData.description} 
                 onChange={handleInputChange} 
-                placeholder="Describe el material, medidas y acabado de la pieza..." 
+                placeholder="Ej. Set completo de platos y tazas para 4 personas..." 
+                className="admin-textarea"
               />
             </div>
 
@@ -375,17 +755,16 @@ export default function AdminPanel() {
                   checked={formData.isPromotion} 
                   onChange={handleInputChange} 
                 />
-                <span className="checkbox-custom"></span>
-                <span>Destacar en sección de Ofertas & Promociones</span>
+                <span>Marcar como Oferta Destacada</span>
               </label>
             </div>
 
             <div className="form-buttons">
               <button type="submit" className="btn-primary" style={{ width: '100%' }}>
-                {editingProduct ? 'Actualizar Producto' : 'Publicar Producto'}
+                {editingProduct ? 'Guardar Cambios' : 'Publicar en Catálogo'}
               </button>
               {editingProduct && (
-                <button type="button" onClick={resetForm} className="btn-cancel">
+                <button type="button" onClick={resetForm} className="btn-cancel" style={{ marginTop: '8px', width: '100%' }}>
                   Cancelar Edición
                 </button>
               )}
@@ -396,63 +775,175 @@ export default function AdminPanel() {
         {/* Inventory List */}
         <section className="admin-inventory-panel">
           <div className="inventory-header">
-            <h3>Catálogo en Tiempo Real ({products.length})</h3>
-            <span className="inventory-subtitle">Cambios reflejados al instante</span>
+            <div>
+              <h3>Inventario Activo ({filteredProducts.length} de {products.length})</h3>
+              <span className="inventory-subtitle">Control de stock y precios en tiempo real</span>
+            </div>
+
+            {/* Quick search in admin list */}
+            <div className="admin-search-box">
+              <input 
+                type="text" 
+                placeholder="Buscar por nombre, código..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="admin-search-input"
+              />
+            </div>
           </div>
 
           {loading ? (
-            <div className="inventory-loading">Actualizando datos...</div>
+            <div className="inventory-loading">Cargando inventario...</div>
+          ) : filteredProducts.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-subtle)' }}>
+              No se encontraron artículos con ese filtro.
+            </div>
           ) : (
             <div className="inventory-items-list">
-              {products.map(p => (
-                <div key={p.id} className="inventory-item-card">
-                  <div className="item-thumbnail">
-                    <img src={p.image} alt={p.name} onError={(e) => { (e.target as HTMLImageElement).src = '/images/product5.jpg'; }} />
-                  </div>
-                  
-                  <div className="item-main-info">
-                    <div className="item-category-tag">{p.category}</div>
-                    <h4 className="item-name">{p.name}</h4>
-                    <p className="item-desc-snippet">{p.description}</p>
-                    
-                    <div className="item-meta-strip">
-                      <span className="item-price-tag">${p.price.toFixed(2)}</span>
-                      {p.originalPrice && (
-                        <span className="item-old-price-tag">${p.originalPrice.toFixed(2)}</span>
-                      )}
-                      <span className={`stock-pill ${p.stock <= 5 ? 'low' : ''}`}>
-                        Stock: {p.stock}
-                      </span>
-                      {p.isPromotion && (
-                        <span className="promo-pill">Oferta</span>
-                      )}
+              {filteredProducts.map(p => {
+                const stockQty = typeof p.qty !== 'undefined' ? p.qty : p.stock || 0;
+                return (
+                  <div key={p.id} className="inventory-item-card">
+                    <div className="item-thumbnail">
+                      <img 
+                        src={p.image || '/images/bazar_cutlery.jpg'} 
+                        alt={p.name} 
+                        onError={(e) => { (e.target as HTMLImageElement).src = '/images/bazar_cutlery.jpg'; }} 
+                      />
+                    </div>
+
+                    <div className="item-main-info">
+                      <div className="item-category-tag">
+                        {p.category}
+                        {p.code ? ` • Cód: ${p.code}` : ''}
+                      </div>
+                      <h4 className="item-name">{p.name}</h4>
+                      
+                      <div className="item-meta-strip">
+                        <span className="item-price-tag">
+                          ${Math.round(p.price).toLocaleString('es-AR')}
+                        </span>
+                        {p.originalPrice && (
+                          <span className="item-old-price-tag">
+                            ${Math.round(p.originalPrice).toLocaleString('es-AR')}
+                          </span>
+                        )}
+                        
+                        {/* Quick stock stepper */}
+                        <div className="quick-stock-stepper">
+                          <button 
+                            type="button" 
+                            onClick={() => handleQuickStockChange(p, -1)}
+                            title="Restar 1 de stock"
+                          >
+                            –
+                          </button>
+                          <span className={`stock-pill ${stockQty === 0 ? 'low' : ''}`}>
+                            Stock: {stockQty}
+                          </span>
+                          <button 
+                            type="button" 
+                            onClick={() => handleQuickStockChange(p, 1)}
+                            title="Sumar 1 de stock"
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        {p.isPromotion && (
+                          <span className="promo-pill">Oferta</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="item-actions">
+                      <button 
+                        type="button" 
+                        onClick={() => handleEdit(p)} 
+                        className="btn-action-edit"
+                        title="Editar artículo"
+                      >
+                        Editar
+                      </button>
+                      <button 
+                        type="button" 
+                        onClick={() => handleDelete(p.id, p.name)} 
+                        className="btn-action-delete"
+                        title="Eliminar artículo"
+                      >
+                        Eliminar
+                      </button>
                     </div>
                   </div>
-
-                  <div className="item-actions">
-                    <button 
-                      type="button" 
-                      onClick={() => handleEdit(p)} 
-                      className="btn-action-edit"
-                      title="Editar"
-                    >
-                      Editar
-                    </button>
-                    <button 
-                      type="button" 
-                      onClick={() => handleDelete(p.id, p.name)} 
-                      className="btn-action-delete"
-                      title="Eliminar"
-                    >
-                      Eliminar
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
       </div>
+
+      {/* Modal de información de seguridad y cambio de clave */}
+      {showChangePassModal && (
+        <div className="admin-modal-backdrop" onClick={() => setShowChangePassModal(false)}>
+          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '520px' }}>
+            <div className="modal-header">
+              <h3>Seguridad y Contraseña de Acceso</h3>
+              <button 
+                type="button" 
+                onClick={() => setShowChangePassModal(false)}
+                className="btn-modal-close"
+                title="Cerrar ventana"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-form" style={{ gap: '1.25rem' }}>
+              <div style={{
+                background: 'rgba(34, 197, 94, 0.08)',
+                border: '1px solid rgba(34, 197, 94, 0.25)',
+                borderRadius: '10px',
+                padding: '1rem',
+                display: 'flex',
+                gap: '0.75rem',
+                alignItems: 'flex-start'
+              }}>
+                <span style={{ fontSize: '1.25rem', lineHeight: 1 }}>🔒</span>
+                <div>
+                  <strong style={{ display: 'block', color: 'var(--csm-text-primary, #1e293b)', marginBottom: '0.25rem' }}>
+                    Máxima Privacidad Activada
+                  </strong>
+                  <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--csm-text-secondary, #64748b)', lineHeight: 1.5 }}>
+                    Tu contraseña ya <strong>no está escrita en el código</strong> ni es visible para visitantes. Está protegida por el servidor y cookies seguras.
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--csm-text-primary, #334155)' }}>
+                <p style={{ marginBottom: '0.75rem' }}>
+                  <strong>¿Cómo cambiar la contraseña en producción (Vercel)?</strong>
+                </p>
+                <ol style={{ paddingLeft: '1.25rem', margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <li>Entrá a tu panel de <strong>Vercel</strong> en el proyecto <code>CSM</code>.</li>
+                  <li>Andá a <strong>Settings</strong> → <strong>Environment Variables</strong>.</li>
+                  <li>Creá o editá la variable <code>ADMIN_PASSWORD</code> con la clave que vos quieras.</li>
+                  <li>¡Listo! Tu nueva contraseña se actualiza de forma 100% privada sin tocar el código.</li>
+                </ol>
+              </div>
+
+              <div className="modal-actions" style={{ justifyContent: 'flex-end', marginTop: '0.5rem' }}>
+                <button 
+                  type="button" 
+                  onClick={() => setShowChangePassModal(false)} 
+                  className="btn-primary"
+                  style={{ width: '100%' }}
+                >
+                  Entendido
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

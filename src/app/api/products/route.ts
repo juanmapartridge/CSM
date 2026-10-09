@@ -1,32 +1,36 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs/promises';
-import path from 'path';
+import { getProductsData, saveProductsData } from '@/lib/dataStorage';
+import { isAuthenticatedServer } from '@/lib/auth';
 
-const dataFilePath = path.join(process.cwd(), 'src/data.json');
-
+// GET: Público para catálogo de la tienda
 export async function GET() {
   try {
-    const data = await fs.readFile(dataFilePath, 'utf8');
-    return NextResponse.json(JSON.parse(data));
+    const products = await getProductsData();
+    return NextResponse.json(products);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to read data' }, { status: 500 });
   }
 }
 
+// POST: Crear nuevo producto (Protegido para administradores)
 export async function POST(request: Request) {
+  const isAuth = await isAuthenticatedServer();
+  if (!isAuth) {
+    return NextResponse.json({ error: 'No autorizado. Iniciá sesión como administrador.' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
-    const data = await fs.readFile(dataFilePath, 'utf8');
-    const products = JSON.parse(data);
+    const products = await getProductsData();
     
-    // Simple ID generation
+    // Generación de ID único
     const newProduct = {
       ...body,
-      id: Date.now().toString()
+      id: body.id || `csm-${Date.now()}`
     };
     
     products.push(newProduct);
-    await fs.writeFile(dataFilePath, JSON.stringify(products, null, 2));
+    await saveProductsData(products);
     
     return NextResponse.json(newProduct, { status: 201 });
   } catch (error) {
@@ -34,16 +38,21 @@ export async function POST(request: Request) {
   }
 }
 
+// PUT: Modificar producto existente (Protegido para administradores)
 export async function PUT(request: Request) {
+  const isAuth = await isAuthenticatedServer();
+  if (!isAuth) {
+    return NextResponse.json({ error: 'No autorizado. Iniciá sesión como administrador.' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
-    const data = await fs.readFile(dataFilePath, 'utf8');
-    let products = JSON.parse(data);
+    let products = await getProductsData();
     
-    const index = products.findIndex((p: any) => p.id === body.id);
+    const index = products.findIndex((p: any) => p.id === body.id || (p.code && p.code === body.code));
     if (index !== -1) {
       products[index] = { ...products[index], ...body };
-      await fs.writeFile(dataFilePath, JSON.stringify(products, null, 2));
+      await saveProductsData(products);
       return NextResponse.json(products[index]);
     } else {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
@@ -53,18 +62,22 @@ export async function PUT(request: Request) {
   }
 }
 
+// DELETE: Eliminar producto (Protegido para administradores)
 export async function DELETE(request: Request) {
+  const isAuth = await isAuthenticatedServer();
+  if (!isAuth) {
+    return NextResponse.json({ error: 'No autorizado. Iniciá sesión como administrador.' }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     
     if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 });
 
-    const data = await fs.readFile(dataFilePath, 'utf8');
-    let products = JSON.parse(data);
-    
+    let products = await getProductsData();
     products = products.filter((p: any) => p.id !== id);
-    await fs.writeFile(dataFilePath, JSON.stringify(products, null, 2));
+    await saveProductsData(products);
     
     return NextResponse.json({ success: true });
   } catch (error) {
