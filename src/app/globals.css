@@ -844,7 +844,41 @@ p {
 
 
 /* ==========================================================================
-   HERO SECTION
+   HERO BANNER IMAGE (Full-width)
+   ========================================================================== */
+.hero-banner-img-section {
+  width: 100%;
+  background-color: #f5ede3;
+}
+
+.hero-banner-img-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1600 / 669;
+  max-height: 560px;
+  overflow: hidden;
+}
+
+.hero-banner-overlay {
+  display: none;
+}
+
+.hero-banner-cta {
+  display: flex;
+  justify-content: center;
+  padding: 20px 16px 8px 16px;
+  background-color: #f5ede3;
+}
+
+@media (max-width: 480px) {
+  .hero-banner-cta .hero-btn {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+/* ==========================================================================
+   HERO SECTION (legacy, kept for fallback)
    ========================================================================== */
 .luxury-hero {
   position: relative;
@@ -2883,3 +2917,20 @@ p {
   color: var(--text-muted);
   font-weight: 500;
 }
+
+/* ===== Header marrón oscuro (tonos del banner) ===== */
+.header { background: #3E2A1F !important; border-bottom: 1px solid rgba(255,255,255,0.08) !important; backdrop-filter: none !important; }
+.header .nav-link { color: #FFFFFF !important; }
+.header .nav-link:hover { color: #E8D5BF !important; }
+.header .nav-link.active { color: #FFFFFF !important; border-color: #D9B48F !important; }
+.header .nav-link.active::after, .header .nav-link::after { background: #D9B48F !important; }
+.header .icon-touch-btn, .header .cart-icon-btn { color: #FFFFFF !important; }
+.header .cart-icon-btn { background: rgba(255,255,255,0.12) !important; border-color: rgba(255,255,255,0.2) !important; }
+.header .icon-touch-btn:hover, .header .cart-icon-btn:hover { background: rgba(255,255,255,0.18) !important; }
+.header .admin-badge-btn { color: #FFFFFF !important; background: rgba(255,255,255,0.1) !important; border-color: rgba(255,255,255,0.25) !important; }
+.header .admin-badge-btn:hover { background: rgba(255,255,255,0.2) !important; }
+.header .logo-image { filter: brightness(0) invert(1); }
+.header .search-dropdown-bar { background: #4A3226 !important; }
+.header .search-field { color: #FFFFFF !important; }
+.header .search-field::placeholder { color: rgba(255,255,255,0.6) !important; }
+.header .search-form-inner, .header .search-close-btn { color: #FFFFFF !important; }

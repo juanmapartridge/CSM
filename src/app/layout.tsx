@@ -77,7 +77,6 @@ export default function RootLayout({
                 <li><Link href="/">Inicio</Link></li>
                 <li><Link href="/productos">Catálogo Completo</Link></li>
                 <li><Link href="/ofertas">Ofertas</Link></li>
-                <li><Link href="/admin">Panel de Stock</Link></li>
               </ul>
             </div>
 
@@ -87,8 +86,7 @@ export default function RootLayout({
               <ul className="footer-links">
                 <li><span>Envíos a todo el país</span></li>
                 <li><span>Pedidos por WhatsApp</span></li>
-                <li><span>Pagos en Pesos Argentinos</span></li>
-                <li><Link href="/admin">Cargar Backup de Stock</Link></li>
+                <li><span>Todos los métodos de pago</span></li>
               </ul>
             </div>
 
