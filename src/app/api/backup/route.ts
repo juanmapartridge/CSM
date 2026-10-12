@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getProductsData, saveProductsData } from '@/lib/dataStorage';
 import { isAuthenticatedServer } from '@/lib/auth';
+import { resolveCategory } from '@/lib/categories';
 
 // GET: Descargar backup de la base de datos (Protegido para administrador)
 export async function GET() {
@@ -67,8 +68,8 @@ export async function POST(request: Request) {
       const code = p.code ? String(p.code).trim() : '';
       const id = code || (p.id ? String(p.id) : `prod-${Date.now()}-${idx}`);
       const name = p.name ? String(p.name).trim() : 'Artículo sin nombre';
-      const category = p.category ? String(p.category).trim() : 'General';
       const subcategory = p.subcategory ? String(p.subcategory).trim() : '';
+      const category = resolveCategory(p.category, name, subcategory);
       const brand = p.brand ? String(p.brand).trim() : '';
       const color = p.color ? String(p.color).trim() : '';
       const size = p.size ? String(p.size).trim() : '';

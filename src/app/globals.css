@@ -2934,3 +2934,49 @@ p {
 .header .search-field { color: #FFFFFF !important; }
 .header .search-field::placeholder { color: rgba(255,255,255,0.6) !important; }
 .header .search-form-inner, .header .search-close-btn { color: #FFFFFF !important; }
+
+/* ===== Ajustes de filtros y vista celular ===== */
+html, body { overflow-x: hidden; max-width: 100%; }
+.catalog-filters-scroll { flex-wrap: wrap; justify-content: center; overflow-x: visible; }
+.catalog-page .concierge-banner { margin-top: 40px; }
+
+@media (max-width: 768px) {
+  /* Filtros: una fila deslizable que arranca desde la izquierda, sin cortes */
+  .catalog-filters-scroll {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto;
+    margin: 0 -16px; padding: 6px 16px 10px;
+    scroll-padding-left: 16px;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+            mask-image: linear-gradient(to right, #000 88%, transparent);
+  }
+  .filter-pill { font-size: 0.78rem; padding: 7px 14px; }
+
+  /* Cinta superior: solo el primer mensaje, sin desbordar */
+  .announcement-bar { font-size: 0.64rem; letter-spacing: 0.08em; padding: 7px 0; }
+  .announcement-marquee { gap: 0; overflow: hidden; max-width: 100%; }
+  .announcement-marquee .bullet-sep,
+  .announcement-marquee .announcement-item:not(:first-child) { display: none; }
+
+  /* Header */
+  .header-actions { gap: 6px; }
+  .header .icon-touch-btn, .header .cart-icon-btn { width: 38px; height: 38px; }
+
+  /* Textos catálogo */
+  .catalog-hero-header { margin-bottom: 20px; }
+  .catalog-subtitle { font-size: 0.86rem; padding: 0 6px; }
+  .catalog-search-wrapper { margin-bottom: 12px; }
+  .catalog-search-input { font-size: 16px; } /* evita zoom en iPhone */
+
+  /* Banner de inicio y CTA */
+  .hero-banner-cta { padding: 16px 16px 4px; }
+  .hero-banner-cta a { width: 100%; max-width: 320px; justify-content: center; text-align: center; }
+
+  /* Banner WhatsApp */
+  .concierge-banner h3 { font-size: 1.3rem; line-height: 1.25; }
+  .concierge-banner .btn-primary { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 400px) {
+  .catalog-main-title { font-size: 1.8rem; }
+  .header .admin-badge-btn { display: none; }
+}

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import ProductCard, { Product } from '../components/ProductCard';
+import { STORE_CATEGORIES } from '@/lib/categories';
 
 export default function ProductosPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -22,9 +23,7 @@ export default function ProductosPage() {
   }, []);
 
   // Categorías dinámicas reales obtenidas del catálogo
-  const dynamicCategories = ['Todos', ...Array.from(
-    new Set(products.map(p => p.category).filter(Boolean))
-  )];
+  const dynamicCategories: string[] = ['Todos', ...STORE_CATEGORIES];
 
   const filteredProducts = products.filter(product => {
     const matchesCat = selectedCategory === 'Todos' || product.category === selectedCategory;

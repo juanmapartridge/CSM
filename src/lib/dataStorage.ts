@@ -1,5 +1,10 @@
 import fs from 'fs/promises';
 import path from 'path';
+import { resolveCategory } from './categories';
+
+function withOfficialCategories(list: any[]): any[] {
+  return list.map(p => ({ ...p, category: resolveCategory(p.category, p.name, p.subcategory) }));
+}
 
 const defaultDataFilePath = path.join(process.cwd(), 'src', 'data.json');
 const tmpDataFilePath = path.join('/tmp', 'csm_data.json');
@@ -14,8 +19,8 @@ export async function getProductsData(): Promise<any[]> {
     const tmpData = await fs.readFile(tmpDataFilePath, 'utf8');
     const parsed = JSON.parse(tmpData);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      memoryCache = parsed;
-      return parsed;
+      memoryCache = withOfficialCategories(parsed);
+      return memoryCache;
     }
   } catch {
     // No existe o no se pudo leer /tmp, continuamos
@@ -30,8 +35,8 @@ export async function getProductsData(): Promise<any[]> {
   try {
     const rawData = await fs.readFile(defaultDataFilePath, 'utf8');
     const parsed = JSON.parse(rawData);
-    memoryCache = parsed;
-    return parsed;
+    memoryCache = withOfficialCategories(parsed);
+    return memoryCache;
   } catch (error) {
     console.error('Error al leer src/data.json:', error);
     return memoryCache || [];
