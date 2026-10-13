@@ -3,7 +3,7 @@ export const STORE_CATEGORIES = ['COCINA', 'BAÑO', 'DECO', 'TEXTIL HOME', 'AROM
 export type StoreCategory = typeof STORE_CATEGORIES[number];
 
 // Normaliza texto: mayúsculas, sin acentos, caracteres rotos (�) incluidos
-function norm(s: unknown): string {
+export function norm(s: unknown): string {
   return String(s || '')
     .toUpperCase()
     .normalize('NFD')

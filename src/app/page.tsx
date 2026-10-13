@@ -1,25 +1,14 @@
-import fs from 'fs/promises';
-import path from 'path';
 import Link from 'next/link';
 import Image from 'next/image';
 import ProductCard from './components/ProductCard';
+import { getProductsData } from '@/lib/dataStorage';
+import { STORE_CATEGORIES } from '@/lib/categories';
 
 export const dynamic = 'force-dynamic';
 
-async function getProducts() {
-  const filePath = path.join(process.cwd(), 'src/data.json');
-  const jsonData = await fs.readFile(filePath, 'utf-8');
-  return JSON.parse(jsonData);
-}
-
 export default async function Home() {
-  const products = await getProducts();
+  const products = await getProductsData();
   const promotions = products.filter((p: any) => p.isPromotion);
-
-  // Dynamic categories from real stock data
-  const dynamicCategories: string[] = Array.from(
-    new Set(products.map((p: any) => p.category).filter(Boolean))
-  );
 
   return (
     <div className="home-page">
@@ -50,7 +39,7 @@ export default async function Home() {
           <Link href="/productos" className="category-capsule active-capsule">
             <span className="capsule-label">Todos</span>
           </Link>
-          {["COCINA", "BAÑO", "DECO", "TEXTIL HOME", "AROMAS", "ALFOMBRAS"].map((cat) => (
+          {STORE_CATEGORIES.map((cat) => (
             <Link 
               key={cat} 
               href={`/productos?cat=${encodeURIComponent(cat)}`} 

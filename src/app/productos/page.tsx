@@ -1,14 +1,40 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import ProductCard, { Product } from '../components/ProductCard';
-import { STORE_CATEGORIES } from '@/lib/categories';
+import { STORE_CATEGORIES, norm } from '@/lib/categories';
 
-export default function ProductosPage() {
+function ProductosContent() {
+  const searchParams = useSearchParams();
+  
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Sincronizar categoría y búsqueda inicial desde los parámetros de la URL (?cat=COCINA / ?q=...)
+  useEffect(() => {
+    const catFromUrl = searchParams.get('cat');
+    if (catFromUrl) {
+      const decodedCat = decodeURIComponent(catFromUrl).trim();
+      const matched = STORE_CATEGORIES.find(c => norm(c) === norm(decodedCat));
+      if (matched) {
+        setSelectedCategory(matched);
+      } else if (norm(decodedCat) === norm('Todos')) {
+        setSelectedCategory('Todos');
+      } else {
+        setSelectedCategory(decodedCat);
+      }
+    } else {
+      setSelectedCategory('Todos');
+    }
+
+    const qFromUrl = searchParams.get('q');
+    if (qFromUrl) {
+      setSearchQuery(decodeURIComponent(qFromUrl));
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     fetch('/api/products')
@@ -22,11 +48,23 @@ export default function ProductosPage() {
       });
   }, []);
 
-  // Categorías dinámicas reales obtenidas del catálogo
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    if (typeof window !== 'undefined') {
+      if (cat === 'Todos') {
+        const url = searchQuery ? `/productos?q=${encodeURIComponent(searchQuery)}` : '/productos';
+        window.history.replaceState(null, '', url);
+      } else {
+        const queryPart = searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : '';
+        window.history.replaceState(null, '', `/productos?cat=${encodeURIComponent(cat)}${queryPart}`);
+      }
+    }
+  };
+
   const dynamicCategories: string[] = ['Todos', ...STORE_CATEGORIES];
 
   const filteredProducts = products.filter(product => {
-    const matchesCat = selectedCategory === 'Todos' || product.category === selectedCategory;
+    const matchesCat = selectedCategory === 'Todos' || norm(product.category) === norm(selectedCategory);
     const query = searchQuery.toLowerCase().trim();
     const matchesSearch = query === '' || 
       product.name.toLowerCase().includes(query) ||
@@ -42,7 +80,9 @@ export default function ProductosPage() {
       {/* Header */}
       <div className="catalog-hero-header">
         <span className="section-eyebrow">CATÁLOGO EN LÍNEA</span>
-        <h1 className="catalog-main-title">Artículos Disponibles</h1>
+        <h1 className="catalog-main-title">
+          {selectedCategory === 'Todos' ? 'Artículos Disponibles' : `Colección ${selectedCategory}`}
+        </h1>
         <p className="catalog-subtitle">
           Buscá por nombre, código de artículo o marca. Todos los precios están expresados en pesos argentinos.
         </p>
@@ -75,20 +115,25 @@ export default function ProductosPage() {
         </div>
 
         {/* Categorías dinámicas */}
-        {dynamicCategories.length > 1 && (
-          <div className="catalog-filters-scroll" role="tablist">
-            {dynamicCategories.map(cat => (
+        <div className="catalog-filters-scroll" role="tablist">
+          {dynamicCategories.map(cat => {
+            const isActive = norm(selectedCategory) === norm(cat);
+            const count = cat === 'Todos' 
+              ? products.length 
+              : products.filter(p => norm(p.category) === norm(cat)).length;
+
+            return (
               <button 
                 key={cat}
                 type="button"
-                className={`filter-pill ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
+                className={`filter-pill ${isActive ? 'active' : ''}`}
+                onClick={() => handleSelectCategory(cat)}
               >
-                {cat} {cat === 'Todos' ? `(${products.length})` : ''}
+                {cat} <span className="cat-pill-count">({count})</span>
               </button>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
 
       {/* Grid */}
@@ -100,22 +145,36 @@ export default function ProductosPage() {
       ) : filteredProducts.length === 0 ? (
         <div className="catalog-empty">
           <span className="empty-icon">🔍</span>
-          <h3>No se encontraron artículos</h3>
+          <h3>No se encontraron artículos en {selectedCategory}</h3>
           <p>Probá buscando con otra palabra o seleccioná otra categoría.</p>
           <button 
             type="button" 
             className="btn-secondary"
-            onClick={() => { setSelectedCategory('Todos'); setSearchQuery(''); }}
+            onClick={() => { handleSelectCategory('Todos'); setSearchQuery(''); }}
           >
             Ver todos los artículos
           </button>
         </div>
       ) : (
-        <div className="products-grid">
-          {filteredProducts.map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <>
+          <div className="catalog-results-bar">
+            <span>Mostrando {filteredProducts.length} {filteredProducts.length === 1 ? 'artículo' : 'artículos'}</span>
+            {selectedCategory !== 'Todos' && (
+              <button 
+                type="button" 
+                onClick={() => handleSelectCategory('Todos')} 
+                className="clear-filter-link"
+              >
+                ✕ Quitar filtro &quot;{selectedCategory}&quot;
+              </button>
+            )}
+          </div>
+          <div className="products-grid">
+            {filteredProducts.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </>
       )}
 
       {/* WhatsApp Banner */}
@@ -135,5 +194,18 @@ export default function ProductosPage() {
         </a>
       </div>
     </div>
+  );
+}
+
+export default function ProductosPage() {
+  return (
+    <Suspense fallback={
+      <div className="catalog-loading container" style={{ padding: '60px 0', textAlign: 'center' }}>
+        <div className="spinner-warm"></div>
+        <p>Cargando catálogo...</p>
+      </div>
+    }>
+      <ProductosContent />
+    </Suspense>
   );
 }

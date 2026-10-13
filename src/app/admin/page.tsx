@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { STORE_CATEGORIES } from '@/lib/categories';
 
 interface Product {
   id: string;
@@ -13,6 +14,7 @@ interface Product {
   stock: number;
   qty?: number;
   image: string;
+  images?: string[];
   category: string;
   subcategory?: string;
   brand?: string;
@@ -37,20 +39,24 @@ export default function AdminPanel() {
   const [searchTerm, setSearchTerm] = useState('');
   
   const backupFileInputRef = useRef<HTMLInputElement>(null);
-  const photoFileInputRef = useRef<HTMLInputElement>(null);
+  const multiPhotoInputRef = useRef<HTMLInputElement>(null);
+  const slotPhotoRef0 = useRef<HTMLInputElement>(null);
+  const slotPhotoRef1 = useRef<HTMLInputElement>(null);
+  const slotPhotoRef2 = useRef<HTMLInputElement>(null);
 
   // Form State
   const [formData, setFormData] = useState({
     code: '',
     name: '',
     description: '',
-    category: 'Mesa & Cocina',
+    category: 'COCINA',
     subcategory: '',
     brand: 'CASA M',
     price: '',
     originalPrice: '',
     stock: '',
     image: '',
+    images: ['', '', ''] as string[],
     isPromotion: false
   });
 
@@ -140,8 +146,50 @@ export default function AdminPanel() {
     }));
   };
 
-  // Subida de imagen al servidor local (/api/upload -> /public/uploads/)
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Subida de múltiples fotos simultáneas (hasta 3)
+  const handleBatchPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploadingImage(true);
+    const data = new FormData();
+    const count = Math.min(files.length, 3);
+    for (let i = 0; i < count; i++) {
+      data.append('files', files[i]);
+    }
+
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: data
+      });
+      const result = await res.json();
+
+      if (res.ok && result.urls && result.urls.length > 0) {
+        setFormData(prev => {
+          const updated = [...prev.images];
+          result.urls.forEach((u: string, idx: number) => {
+            if (idx < 3) updated[idx] = u;
+          });
+          return {
+            ...prev,
+            images: updated,
+            image: updated[0] || result.urls[0]
+          };
+        });
+        showNotification(`✓ ${result.urls.length} fotos subidas con éxito`);
+      } else {
+        showNotification(result.error || 'Error al subir las fotos', 'error');
+      }
+    } catch (err) {
+      showNotification('Error al conectar con el servidor', 'error');
+    }
+    setUploadingImage(false);
+    if (multiPhotoInputRef.current) multiPhotoInputRef.current.value = '';
+  };
+
+  // Subida de foto individual a un slot específico (0, 1 o 2)
+  const handleSlotPhotoUpload = async (slotIndex: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -157,8 +205,16 @@ export default function AdminPanel() {
       const result = await res.json();
 
       if (res.ok && result.url) {
-        setFormData(prev => ({ ...prev, image: result.url }));
-        showNotification('✓ Foto subida con éxito');
+        setFormData(prev => {
+          const updated = [...prev.images];
+          updated[slotIndex] = result.url;
+          return {
+            ...prev,
+            images: updated,
+            image: slotIndex === 0 || !prev.image ? result.url : prev.image
+          };
+        });
+        showNotification(`✓ Foto ${slotIndex + 1} subida con éxito`);
       } else {
         showNotification(result.error || 'Error al subir la foto', 'error');
       }
@@ -166,22 +222,56 @@ export default function AdminPanel() {
       showNotification('Error al conectar con el servidor', 'error');
     }
     setUploadingImage(false);
-    if (photoFileInputRef.current) photoFileInputRef.current.value = '';
+    if (slotIndex === 0 && slotPhotoRef0.current) slotPhotoRef0.current.value = '';
+    if (slotIndex === 1 && slotPhotoRef1.current) slotPhotoRef1.current.value = '';
+    if (slotIndex === 2 && slotPhotoRef2.current) slotPhotoRef2.current.value = '';
+  };
+
+  const handleSlotUrlChange = (slotIndex: number, url: string) => {
+    setFormData(prev => {
+      const updated = [...prev.images];
+      updated[slotIndex] = url;
+      return {
+        ...prev,
+        images: updated,
+        image: slotIndex === 0 ? url : prev.image
+      };
+    });
+  };
+
+  const handleRemoveSlotPhoto = (slotIndex: number) => {
+    setFormData(prev => {
+      const updated = [...prev.images];
+      updated[slotIndex] = '';
+      const firstAvailable = updated.find(Boolean) || '';
+      return {
+        ...prev,
+        images: updated,
+        image: firstAvailable
+      };
+    });
   };
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
+    const loadedImages: string[] = (Array.isArray(product.images) && product.images.length > 0)
+      ? [...product.images]
+      : (product.image ? [product.image] : []);
+    while (loadedImages.length < 3) {
+      loadedImages.push('');
+    }
     setFormData({
       code: product.code || '',
       name: product.name,
       description: product.description || '',
-      category: product.category || 'Mesa & Cocina',
+      category: product.category || 'COCINA',
       subcategory: product.subcategory || '',
       brand: product.brand || 'CASA M',
       price: product.price ? product.price.toString() : '',
       originalPrice: product.originalPrice ? product.originalPrice.toString() : '',
       stock: (typeof product.qty !== 'undefined' ? product.qty : product.stock || 0).toString(),
-      image: product.image || '',
+      image: loadedImages[0] || product.image || '',
+      images: loadedImages.slice(0, 3),
       isPromotion: product.isPromotion || false
     });
     window.scrollTo({ top: 320, behavior: 'smooth' });
@@ -223,13 +313,18 @@ export default function AdminPanel() {
     e.preventDefault();
     
     const stockVal = parseInt(formData.stock, 10) || 0;
+    const cleanImages = (formData.images || []).map(img => (img || '').trim()).filter(Boolean).slice(0, 3);
+    const primaryPhoto = cleanImages[0] || formData.image || '/images/bazar_cutlery.jpg';
+    const finalImages = cleanImages.length > 0 ? cleanImages : [primaryPhoto];
+
     const payload = {
       ...formData,
+      image: primaryPhoto,
+      images: finalImages,
       price: parseFloat(formData.price) || 0,
       originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
       stock: stockVal,
       qty: stockVal,
-      image: formData.image || '/images/bazar_cutlery.jpg'
     };
 
     try {
@@ -266,13 +361,14 @@ export default function AdminPanel() {
       code: '',
       name: '',
       description: '',
-      category: 'Mesa & Cocina',
+      category: 'COCINA',
       subcategory: '',
       brand: 'CASA M',
       price: '',
       originalPrice: '',
       stock: '',
       image: '',
+      images: ['', '', ''],
       isPromotion: false
     });
   };
@@ -589,12 +685,9 @@ export default function AdminPanel() {
               <div className="form-group">
                 <label>Categoría</label>
                 <select name="category" value={formData.category} onChange={handleInputChange}>
-                  <option value="Mesa & Cocina">Mesa & Cocina</option>
-                  <option value="Decoración">Decoración</option>
-                  <option value="Aromas & Velas">Aromas & Velas</option>
-                  <option value="Iluminación">Iluminación</option>
-                  <option value="Organización">Organización</option>
-                  <option value="General">General</option>
+                  {STORE_CATEGORIES.map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -677,62 +770,118 @@ export default function AdminPanel() {
               />
             </div>
 
-            {/* SECCIÓN DE FOTO: SUBIDA DIRECTA DE ARCHIVO + URL */}
-            <div className="form-group photo-upload-box">
-              <label>Fotografía del Artículo</label>
-              <div className="photo-actions-row">
+            {/* SECCIÓN DE FOTOS: HASTA 3 FOTOS POR PRODUCTO */}
+            <div className="form-group photo-upload-box multi-photos-admin-box">
+              <div className="multi-photos-header">
+                <div>
+                  <label className="multi-photos-title">Fotografías del Artículo (Hasta 3 fotos)</label>
+                  <p className="multi-photos-subtitle">
+                    Podés subir hasta 3 fotos para que el cliente las vea en la galería agrandada del producto.
+                  </p>
+                </div>
+                {/* Botón rápido para subir múltiples fotos a la vez */}
                 <input 
                   type="file" 
-                  ref={photoFileInputRef} 
-                  onChange={handlePhotoUpload} 
+                  ref={multiPhotoInputRef} 
+                  onChange={handleBatchPhotoUpload} 
                   accept="image/*" 
+                  multiple
                   style={{ display: 'none' }} 
                 />
                 <button 
                   type="button" 
-                  onClick={() => photoFileInputRef.current?.click()}
-                  className="btn-upload-photo"
+                  onClick={() => multiPhotoInputRef.current?.click()}
+                  className="btn-upload-photo batch-upload-btn"
                   disabled={uploadingImage}
+                  title="Seleccioná hasta 3 fotos a la vez desde tu galería o PC"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                     <circle cx="8.5" cy="8.5" r="1.5"></circle>
                     <polyline points="21 15 16 10 5 21"></polyline>
                   </svg>
-                  <span>{uploadingImage ? 'Subiendo foto...' : 'Subir Foto desde Celular / PC'}</span>
+                  <span>{uploadingImage ? 'Subiendo fotos...' : '✦ Subir hasta 3 Fotos a la vez'}</span>
                 </button>
               </div>
 
-              <div style={{ marginTop: '8px' }}>
-                <input 
-                  type="text" 
-                  name="image" 
-                  value={formData.image} 
-                  onChange={handleInputChange} 
-                  placeholder="o pegá la ruta: /images/bazar_cutlery.jpg o enlace https://" 
-                />
-              </div>
+              {/* 3 Slots de fotos */}
+              <div className="photos-slots-grid">
+                {[0, 1, 2].map((slotIdx) => {
+                  const currentUrl = formData.images[slotIdx] || (slotIdx === 0 ? formData.image : '');
+                  const slotLabel = slotIdx === 0 ? 'Foto 1 (Principal / Portada)' : slotIdx === 1 ? 'Foto 2 (Ángulo / Detalle)' : 'Foto 3 (Ambientada / Medidas)';
+                  const slotRef = slotIdx === 0 ? slotPhotoRef0 : slotIdx === 1 ? slotPhotoRef1 : slotPhotoRef2;
 
-              {formData.image && (
-                <div className="photo-preview-card">
-                  <span>Vista previa:</span>
-                  <div className="preview-img-container">
-                    <img 
-                      src={formData.image} 
-                      alt="Preview" 
-                      onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} 
-                    />
-                    <button 
-                      type="button" 
-                      className="btn-remove-photo"
-                      onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
-                      title="Quitar foto"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
-              )}
+                  return (
+                    <div key={slotIdx} className={`photo-slot-card ${currentUrl ? 'has-image' : 'empty'}`}>
+                      <div className="slot-card-header">
+                        <span className="slot-title">{slotLabel}</span>
+                        {currentUrl && (
+                          <button
+                            type="button"
+                            className="btn-slot-remove"
+                            onClick={() => handleRemoveSlotPhoto(slotIdx)}
+                            title="Eliminar foto"
+                          >
+                            ✕ Quitar
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Vista previa o placeholder */}
+                      <div className="slot-preview-box">
+                        {currentUrl ? (
+                          <img 
+                            src={currentUrl} 
+                            alt={`Foto ${slotIdx + 1}`}
+                            className="slot-img-preview"
+                            onError={(e) => { (e.target as HTMLElement).style.opacity = '0.4'; }} 
+                          />
+                        ) : (
+                          <div className="slot-empty-placeholder">
+                            <span className="placeholder-icon">📷</span>
+                            <span className="placeholder-text">Sin foto</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Botón de subida individual para este slot */}
+                      <div className="slot-actions">
+                        <input 
+                          type="file" 
+                          ref={slotRef} 
+                          onChange={(e) => handleSlotPhotoUpload(slotIdx, e)} 
+                          accept="image/*" 
+                          style={{ display: 'none' }} 
+                        />
+                        <button 
+                          type="button" 
+                          onClick={() => slotRef.current?.click()}
+                          className="btn-slot-upload"
+                          disabled={uploadingImage}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                          </svg>
+                          <span>{currentUrl ? 'Cambiar Foto' : 'Subir Foto'}</span>
+                        </button>
+                      </div>
+
+                      {/* Input de URL directa */}
+                      <div className="slot-url-input-wrap">
+                        <input 
+                          type="text" 
+                          value={currentUrl} 
+                          onChange={(e) => handleSlotUrlChange(slotIdx, e.target.value)} 
+                          placeholder="o pegá ruta o URL"
+                          className="slot-url-field"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="form-group">

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
+import { STORE_CATEGORIES } from '@/lib/categories';
+
 interface CartItem {
   id: string;
   code?: string;
@@ -23,6 +25,8 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [categoriesDropdownOpen, setCategoriesDropdownOpen] = useState(false);
+  const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(true);
 
   // Cart state persisted in localStorage
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -88,6 +92,7 @@ export default function Header() {
     setMobileMenuOpen(false);
     setCartOpen(false);
     setSearchOpen(false);
+    setCategoriesDropdownOpen(false);
   }, [pathname]);
 
   const updateQuantity = (id: string, delta: number) => {
@@ -193,10 +198,54 @@ export default function Header() {
             </Link>
             <Link 
               href="/productos" 
-              className={`nav-link ${pathname === '/productos' ? 'active' : ''}`}
+              className={`nav-link ${pathname === '/productos' && !categoriesDropdownOpen ? 'active' : ''}`}
             >
               Catálogo
             </Link>
+
+            {/* Categorías Dropdown */}
+            <div 
+              className="nav-dropdown-container"
+              onMouseEnter={() => setCategoriesDropdownOpen(true)}
+              onMouseLeave={() => setCategoriesDropdownOpen(false)}
+            >
+              <button
+                type="button"
+                className={`nav-link nav-dropdown-toggle ${categoriesDropdownOpen ? 'active' : ''}`}
+                onClick={() => setCategoriesDropdownOpen(!categoriesDropdownOpen)}
+                aria-haspopup="true"
+                aria-expanded={categoriesDropdownOpen}
+              >
+                <span>Categorías</span>
+                <span className="dropdown-arrow-icon">▾</span>
+              </button>
+
+              {categoriesDropdownOpen && (
+                <div className="nav-categories-dropdown animate-fade-in" role="menu">
+                  <Link 
+                    href="/productos" 
+                    className="category-dropdown-link all-cats-link"
+                    onClick={() => setCategoriesDropdownOpen(false)}
+                    role="menuitem"
+                  >
+                    <span>✦ Ver Todas las Categorías</span>
+                  </Link>
+                  <div className="dropdown-separator"></div>
+                  {STORE_CATEGORIES.map(cat => (
+                    <Link
+                      key={cat}
+                      href={`/productos?cat=${encodeURIComponent(cat)}`}
+                      className="category-dropdown-link"
+                      onClick={() => setCategoriesDropdownOpen(false)}
+                      role="menuitem"
+                    >
+                      <span>{cat}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <Link 
               href="/ofertas" 
               className={`nav-link ${pathname === '/ofertas' ? 'active' : ''}`}
@@ -341,27 +390,74 @@ export default function Header() {
                 <Link 
                   href="/" 
                   className={`mobile-nav-item ${pathname === '/' ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
                 >
                   <span>Inicio</span>
                   <span className="arrow-nav">→</span>
                 </Link>
+
+                {/* Categorías Expandable in Mobile Drawer */}
+                <div className="mobile-nav-group-wrapper">
+                  <button 
+                    type="button" 
+                    className="mobile-nav-group-header"
+                    onClick={() => setMobileCategoriesOpen(!mobileCategoriesOpen)}
+                    aria-expanded={mobileCategoriesOpen}
+                  >
+                    <span className="group-title-with-badge">
+                      <span>Categorías</span>
+                      <span className="cats-count-badge">{STORE_CATEGORIES.length}</span>
+                    </span>
+                    <span className={`accordion-chevron ${mobileCategoriesOpen ? 'open' : ''}`}>▾</span>
+                  </button>
+
+                  {mobileCategoriesOpen && (
+                    <div className="mobile-category-submenu animate-fade-in">
+                      <Link 
+                        href="/productos"
+                        className="mobile-subcat-link all-products-link"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        <span className="subcat-bullet">✦</span>
+                        <span>Ver Todo el Catálogo</span>
+                      </Link>
+                      {STORE_CATEGORIES.map(cat => (
+                        <Link
+                          key={cat}
+                          href={`/productos?cat=${encodeURIComponent(cat)}`}
+                          className="mobile-subcat-link"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          <span className="subcat-bullet">•</span>
+                          <span>{cat}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <Link 
                   href="/productos" 
                   className={`mobile-nav-item ${pathname === '/productos' ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span>Catálogo de Bazar</span>
+                  <span>Catálogo Completo</span>
                   <span className="arrow-nav">→</span>
                 </Link>
+
                 <Link 
                   href="/ofertas" 
                   className={`mobile-nav-item ${pathname === '/ofertas' ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
                 >
                   <span>Ofertas</span>
                   <span className="arrow-nav">→</span>
                 </Link>
+
                 <Link 
                   href="/admin" 
                   className={`mobile-nav-item ${pathname === '/admin' ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
                 >
                   <span>Gestión de Stock</span>
                   <span className="arrow-nav">⚙</span>
