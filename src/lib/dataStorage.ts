@@ -26,18 +26,17 @@ export async function getProductsData(): Promise<any[]> {
     // No existe o no se pudo leer /tmp, continuamos
   }
 
-  // 2. Si hay caché en memoria, usarla
-  if (memoryCache && Array.isArray(memoryCache) && memoryCache.length > 0) {
-    return memoryCache;
-  }
-
-  // 3. Leer de src/data.json empaquetado en el build
+  // 2. Leer de src/data.json empaquetado en el build
   try {
     const rawData = await fs.readFile(defaultDataFilePath, 'utf8');
     const parsed = JSON.parse(rawData);
     memoryCache = withOfficialCategories(parsed);
     return memoryCache;
   } catch (error) {
+    // Si falla lectura en disco (ej. EROFS en serverless) pero hay memoria en caché, usarla
+    if (memoryCache && Array.isArray(memoryCache) && memoryCache.length > 0) {
+      return memoryCache;
+    }
     console.error('Error al leer src/data.json:', error);
     return memoryCache || [];
   }

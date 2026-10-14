@@ -106,9 +106,9 @@ export default function ProductCard({ product }: { product: Product }) {
         >
           {/* Badges superiores */}
           <div className="card-badges-stack">
-            {product.isPromotion && discountPercent > 0 && (
+            {(product.isPromotion || discountPercent > 0) && (
               <span className="curated-badge promo-tag">
-                {discountPercent}% OFF
+                SALE{discountPercent > 0 ? ` • ${discountPercent}% OFF` : ''}
               </span>
             )}
             {!isAvailable && (
@@ -372,8 +372,10 @@ export default function ProductCard({ product }: { product: Product }) {
                     {formattedOriginalPrice && (
                       <span className="modal-old-price">${formattedOriginalPrice}</span>
                     )}
-                    {discountPercent > 0 && (
-                      <span className="modal-discount-pill">{discountPercent}% OFF</span>
+                    {(product.isPromotion || discountPercent > 0) && (
+                      <span className="modal-discount-pill">
+                        SALE{discountPercent > 0 ? ` • ${discountPercent}% OFF` : ''}
+                      </span>
                     )}
                   </div>
                 </div>

@@ -13,8 +13,13 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/bazar_vase.jpg",
+    "isPromotion": true,
+    "originalPrice": 39900,
+    "images": [
+      "/images/bazar_vase.jpg",
+      "/images/product6.jpg"
+    ]
   },
   {
     "id": "0008",
@@ -133,7 +138,12 @@
     "size": "",
     "supplier": "General",
     "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "isPromotion": true,
+    "originalPrice": 21900,
+    "images": [
+      "/images/bazar_cutlery.jpg",
+      "/images/product1.jpg"
+    ]
   },
   {
     "id": "0015",
@@ -200,8 +210,13 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product6.jpg",
+    "isPromotion": true,
+    "originalPrice": 79900,
+    "images": [
+      "/images/product6.jpg",
+      "/images/bazar_lamp.jpg"
+    ]
   },
   {
     "id": "0019",
@@ -421,8 +436,13 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product1.jpg",
+    "isPromotion": true,
+    "originalPrice": 34900,
+    "images": [
+      "/images/product1.jpg",
+      "/images/bazar_cutlery.jpg"
+    ]
   },
   {
     "id": "033",
@@ -472,8 +492,12 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product5.jpg",
+    "isPromotion": true,
+    "originalPrice": 17900,
+    "images": [
+      "/images/product5.jpg"
+    ]
   },
   {
     "id": "037",
@@ -489,8 +513,12 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product5.jpg",
+    "isPromotion": true,
+    "originalPrice": 23900,
+    "images": [
+      "/images/product5.jpg"
+    ]
   },
   {
     "id": "038",
@@ -591,8 +619,13 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/bazar_lamp.jpg",
+    "isPromotion": true,
+    "originalPrice": 49900,
+    "images": [
+      "/images/bazar_lamp.jpg",
+      "/images/product6.jpg"
+    ]
   },
   {
     "id": "044",
@@ -693,8 +726,13 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product2.jpg",
+    "isPromotion": true,
+    "originalPrice": 34900,
+    "images": [
+      "/images/product2.jpg",
+      "/images/product5.jpg"
+    ]
   },
   {
     "id": "057",
@@ -1815,8 +1853,12 @@
     "color": "",
     "size": "",
     "supplier": "OESTE TEXTIL",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product2.jpg",
+    "isPromotion": true,
+    "originalPrice": 44900,
+    "images": [
+      "/images/product2.jpg"
+    ]
   },
   {
     "id": "0128",
@@ -2019,8 +2061,12 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product3.jpg",
+    "isPromotion": true,
+    "originalPrice": 10900,
+    "images": [
+      "/images/product3.jpg"
+    ]
   },
   {
     "id": "0141",
@@ -2223,8 +2269,12 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product4.jpg",
+    "isPromotion": true,
+    "originalPrice": 21900,
+    "images": [
+      "/images/product4.jpg"
+    ]
   },
   {
     "id": "0153",
@@ -2648,8 +2698,12 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product3.jpg",
+    "isPromotion": true,
+    "originalPrice": 49900,
+    "images": [
+      "/images/product3.jpg"
+    ]
   },
   {
     "id": "0178",
@@ -2988,8 +3042,12 @@
     "color": "",
     "size": "",
     "supplier": "General",
-    "image": "/images/bazar_cutlery.jpg",
-    "isPromotion": false
+    "image": "/images/product4.jpg",
+    "isPromotion": true,
+    "originalPrice": 17500,
+    "images": [
+      "/images/product4.jpg"
+    ]
   },
   {
     "id": "0198",

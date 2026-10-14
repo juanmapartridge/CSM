@@ -2,13 +2,19 @@ import Link from 'next/link';
 import Image from 'next/image';
 import ProductCard from './components/ProductCard';
 import { getProductsData } from '@/lib/dataStorage';
-import { STORE_CATEGORIES } from '@/lib/categories';
+import { STORE_CATEGORIES, CATEGORIES_META, norm } from '@/lib/categories';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const products = await getProductsData();
-  const promotions = products.filter((p: any) => p.isPromotion);
+  const promotions = products.filter((p: any) => p.isPromotion || (p.originalPrice && p.originalPrice > p.price));
+
+  // Contar productos por categoría
+  const categoryCounts: Record<string, number> = {};
+  STORE_CATEGORIES.forEach(cat => {
+    categoryCounts[cat] = products.filter(p => norm(p.category) === norm(cat)).length;
+  });
 
   return (
     <div className="home-page">
@@ -32,45 +38,95 @@ export default async function Home() {
         </div>
       </section>
 
-
       {/* Dynamic Category Strip */}
       <section className="categories-strip-wrapper container">
         <div className="categories-strip" role="navigation" aria-label="Categorías de productos">
           <Link href="/productos" className="category-capsule active-capsule">
+            <span className="capsule-icon">✦</span>
             <span className="capsule-label">Todos</span>
           </Link>
-          {STORE_CATEGORIES.map((cat) => (
-            <Link 
-              key={cat} 
-              href={`/productos?cat=${encodeURIComponent(cat)}`} 
-              className="category-capsule"
-            >
-              <span className="capsule-label">{cat}</span>
-            </Link>
-          ))}
+          {STORE_CATEGORIES.map((cat) => {
+            const meta = CATEGORIES_META[cat];
+            return (
+              <Link 
+                key={cat} 
+                href={`/productos?cat=${encodeURIComponent(cat)}`} 
+                className="category-capsule"
+              >
+                <span className="capsule-icon">{meta?.icon || '•'}</span>
+                <span className="capsule-label">{cat}</span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      {/* Promociones / Destacados */}
+      {/* Promociones / SALE Destacado */}
       {promotions.length > 0 && (
         <section className="section-featured container">
           <div className="section-header-editorial">
             <div>
-              <h2 className="section-heading">SALE</h2>
+              <span className="section-eyebrow promo-eyebrow">OPORTUNIDADES DE TEMPORADA</span>
+              <h2 className="section-heading sale-heading-text">SALE</h2>
             </div>
-            <Link href="/ofertas" className="link-editorial">
-              <span>Ver todas las ofertas</span>
+            <Link href="/ofertas" className="link-editorial sale-link-editorial">
+              <span>Ver todo el SALE ({promotions.length})</span>
               <span className="link-arrow">→</span>
             </Link>
           </div>
           
           <div className="products-grid">
-            {promotions.map((product: any) => (
+            {promotions.slice(0, 8).map((product: any) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </section>
       )}
+
+      {/* Colecciones por Categoría Visual */}
+      <section className="section-categories-visual container">
+        <div className="section-header-editorial">
+          <div>
+            <span className="section-eyebrow">ESPACIOS DEL HOGAR</span>
+            <h2 className="section-heading">Colecciones por Categoría</h2>
+          </div>
+          <Link href="/categorias" className="link-editorial">
+            <span>Ver todas las categorías</span>
+            <span className="link-arrow">→</span>
+          </Link>
+        </div>
+
+        <div className="category-grid-home">
+          {STORE_CATEGORIES.map((cat) => {
+            const meta = CATEGORIES_META[cat];
+            const count = categoryCounts[cat] || 0;
+
+            return (
+              <Link 
+                key={cat}
+                href={`/productos?cat=${encodeURIComponent(cat)}`}
+                className="cat-card-home"
+              >
+                <div className="cat-card-home-img-wrap">
+                  <Image
+                    src={meta.image}
+                    alt={cat}
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                    className="cat-card-home-img"
+                  />
+                  <div className="cat-card-home-overlay" />
+                  <span className="cat-card-home-count">{count} art.</span>
+                </div>
+                <div className="cat-card-home-meta">
+                  <span className="cat-card-home-icon">{meta.icon}</span>
+                  <span className="cat-card-home-name">{cat}</span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Catálogo Completo */}
       <section className="section-collection container">
@@ -86,9 +142,16 @@ export default async function Home() {
         </div>
 
         <div className="products-grid">
-          {products.map((product: any) => (
+          {products.slice(0, 16).map((product: any) => (
             <ProductCard key={product.id} product={product} />
           ))}
+        </div>
+
+        <div style={{ textAlign: 'center', marginTop: '36px' }}>
+          <Link href="/productos" className="btn-primary" style={{ display: 'inline-flex', padding: '12px 28px' }}>
+            <span>Explorar los {products.length} artículos del catálogo</span>
+            <span style={{ marginLeft: '8px' }}>→</span>
+          </Link>
         </div>
       </section>
 

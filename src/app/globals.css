@@ -3872,3 +3872,462 @@ html, body { overflow-x: hidden; max-width: 100%; }
   }
 }
 
+/* ==========================================================================
+   4. ENHANCED CATEGORIES & SALE REDESIGN (No more "todo en blanco")
+   ========================================================================== */
+
+/* Warm Category Capsules (Home & Top Strips) */
+.category-capsule {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background-color: #F8F4EE !important;
+  border: 1px solid rgba(146, 84, 51, 0.18) !important;
+  padding: 8px 18px !important;
+  border-radius: var(--radius-full) !important;
+  box-shadow: 0 2px 8px rgba(60, 40, 25, 0.05) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  transition: all var(--transition-smooth) !important;
+  color: var(--text-main) !important;
+}
+
+.category-capsule:hover {
+  background-color: #EFE7DC !important;
+  border-color: var(--accent-terracotta) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 14px rgba(146, 84, 51, 0.14) !important;
+}
+
+.category-capsule.active-capsule {
+  background: linear-gradient(135deg, #3E2A1F 0%, #2A1A12 100%) !important;
+  border-color: #3E2A1F !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 16px rgba(42, 26, 18, 0.28) !important;
+}
+
+.category-capsule.active-capsule .capsule-label {
+  color: #FFFFFF !important;
+}
+
+.capsule-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.capsule-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Catalog Filter Pills in /productos */
+.filter-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  background-color: #F8F4EE !important;
+  color: var(--text-main) !important;
+  border: 1px solid rgba(146, 84, 51, 0.18) !important;
+  padding: 8px 18px !important;
+  border-radius: var(--radius-full) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 2px 6px rgba(50, 35, 20, 0.04) !important;
+  transition: all var(--transition-fast) !important;
+}
+
+.filter-pill:hover {
+  background-color: #EFE7DC !important;
+  border-color: var(--accent-terracotta) !important;
+  color: var(--accent-terracotta) !important;
+  transform: translateY(-1px) !important;
+}
+
+.filter-pill.active {
+  background: linear-gradient(135deg, #925433 0%, #764124 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #764124 !important;
+  box-shadow: 0 4px 14px rgba(146, 84, 51, 0.25) !important;
+}
+
+.filter-pill.active .cat-pill-count {
+  opacity: 0.9 !important;
+  color: #FFFFFF !important;
+}
+
+.filter-pill-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* Specific SALE Pill in Catalog */
+.filter-pill.filter-sale-pill {
+  background-color: #FFF2F0 !important;
+  border-color: rgba(198, 40, 40, 0.35) !important;
+  color: #C62828 !important;
+  font-weight: 700 !important;
+}
+
+.filter-pill.filter-sale-pill:hover {
+  background-color: #FFE6E4 !important;
+  border-color: #C62828 !important;
+}
+
+.filter-pill.filter-sale-pill.active {
+  background: linear-gradient(135deg, #C62828 0%, #9B1A1A 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #9B1A1A !important;
+  box-shadow: 0 4px 14px rgba(198, 40, 40, 0.3) !important;
+}
+
+/* Header SALE navigation link */
+.sale-nav-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 14px !important;
+  border-radius: var(--radius-full) !important;
+  background: rgba(217, 180, 143, 0.16) !important;
+  border: 1px solid rgba(217, 180, 143, 0.35) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  transition: all 0.2s ease !important;
+}
+
+.sale-nav-pill:hover,
+.sale-nav-pill.active {
+  background: #925433 !important;
+  border-color: #D9B48F !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 10px rgba(146, 84, 51, 0.35) !important;
+  transform: translateY(-1px) !important;
+}
+
+.sale-flame-icon {
+  font-size: 0.85rem;
+}
+
+/* Mobile Drawer SALE link */
+.mobile-sale-item {
+  background: rgba(198, 40, 40, 0.08) !important;
+  border: 1px solid rgba(198, 40, 40, 0.18) !important;
+  color: #C62828 !important;
+  font-weight: 700 !important;
+}
+
+.sale-mobile-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sale-badge-mini {
+  font-size: 0.64rem;
+  background: #C62828;
+  color: #FFFFFF;
+  padding: 1px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+/* Dropdown refinements */
+.dropdown-count-pill {
+  font-size: 0.72rem;
+  background: rgba(217, 180, 143, 0.25);
+  color: #D9B48F;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.dropdown-link-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cat-drop-icon {
+  font-size: 1rem;
+}
+
+.cat-drop-arrow {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.95rem;
+}
+
+/* Visual Categories Section on Home */
+.section-categories-visual {
+  margin-top: 10px;
+  margin-bottom: 54px;
+}
+
+.category-grid-home {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .category-grid-home {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .category-grid-home {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+
+.cat-card-home {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(75, 50, 30, 0.12);
+  box-shadow: 0 4px 14px rgba(50, 35, 20, 0.05);
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.cat-card-home:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-gold);
+  box-shadow: 0 12px 28px rgba(50, 35, 20, 0.12);
+}
+
+.cat-card-home-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.cat-card-home-img {
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.cat-card-home:hover .cat-card-home-img {
+  transform: scale(1.08);
+}
+
+.cat-card-home-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(30, 23, 18, 0.55) 0%, transparent 60%);
+}
+
+.cat-card-home-count {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(30, 23, 18, 0.75);
+  backdrop-filter: blur(4px);
+  color: #FAF7F2;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.cat-card-home-meta {
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+}
+
+.cat-card-home-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.cat-card-home-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: 0.02em;
+}
+
+/* Dedicated /categorias Page Showcase Grid */
+.categories-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+  margin: 36px 0 20px 0;
+}
+
+@media (max-width: 992px) {
+  .categories-showcase-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .categories-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.category-card-large {
+  background: #FFFFFF;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(75, 50, 30, 0.12);
+  box-shadow: 0 4px 18px rgba(50, 35, 20, 0.06);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.category-card-large:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-gold);
+  box-shadow: 0 16px 36px rgba(50, 35, 20, 0.12);
+}
+
+.cat-card-image-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.cat-card-bg-img {
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.category-card-large:hover .cat-card-bg-img {
+  transform: scale(1.06);
+}
+
+.cat-card-gradient-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(30, 23, 18, 0.5) 0%, transparent 60%);
+}
+
+.cat-card-count-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(30, 23, 18, 0.8);
+  backdrop-filter: blur(6px);
+  color: #FAF7F2;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.cat-card-content {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.cat-card-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.cat-card-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.cat-card-tagline {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-terracotta);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cat-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.cat-card-description {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.cat-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-terracotta);
+}
+
+.cta-arrow {
+  transition: transform 0.2s ease;
+}
+
+.category-card-large:hover .cta-arrow {
+  transform: translateX(4px);
+}
+
+/* SALE Badges & Highlights */
+.curated-badge.promo-tag {
+  background: linear-gradient(135deg, #B23B17 0%, #87280C 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  box-shadow: 0 2px 8px rgba(178, 59, 23, 0.45) !important;
+}
+
+.promo-pill {
+  background: linear-gradient(135deg, #B23B17 0%, #87280C 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.sale-heading-text {
+  color: #87280C !important;
+  letter-spacing: 0.06em !important;
+}
+
+.sale-link-editorial {
+  color: #87280C !important;
+  font-weight: 700 !important;
+}
+
+.footer-sale-link {
+  color: #D9B48F !important;
+  font-weight: 700 !important;
+}
+
+

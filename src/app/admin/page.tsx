@@ -904,7 +904,7 @@ export default function AdminPanel() {
                   checked={formData.isPromotion} 
                   onChange={handleInputChange} 
                 />
-                <span>Marcar como Oferta Destacada</span>
+                <span>Marcar como SALE (Oferta Destacada)</span>
               </label>
             </div>
 
@@ -1000,7 +1000,7 @@ export default function AdminPanel() {
                         </div>
 
                         {p.isPromotion && (
-                          <span className="promo-pill">Oferta</span>
+                          <span className="promo-pill">SALE</span>
                         )}
                       </div>
                     </div>

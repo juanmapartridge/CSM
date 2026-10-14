@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard, { Product } from '../components/ProductCard';
-import { STORE_CATEGORIES, norm } from '@/lib/categories';
+import { STORE_CATEGORIES, CATEGORIES_META, StoreCategory, norm } from '@/lib/categories';
 
 function ProductosContent() {
   const searchParams = useSearchParams();
@@ -23,6 +23,8 @@ function ProductosContent() {
         setSelectedCategory(matched);
       } else if (norm(decodedCat) === norm('Todos')) {
         setSelectedCategory('Todos');
+      } else if (norm(decodedCat) === norm('SALE') || norm(decodedCat) === norm('OFERTAS')) {
+        setSelectedCategory('SALE');
       } else {
         setSelectedCategory(decodedCat);
       }
@@ -61,10 +63,18 @@ function ProductosContent() {
     }
   };
 
-  const dynamicCategories: string[] = ['Todos', ...STORE_CATEGORIES];
+  const dynamicCategories: string[] = ['Todos', 'SALE', ...STORE_CATEGORIES];
 
   const filteredProducts = products.filter(product => {
-    const matchesCat = selectedCategory === 'Todos' || norm(product.category) === norm(selectedCategory);
+    let matchesCat = false;
+    if (selectedCategory === 'Todos') {
+      matchesCat = true;
+    } else if (selectedCategory === 'SALE') {
+      matchesCat = Boolean(product.isPromotion || (product.originalPrice && product.originalPrice > product.price));
+    } else {
+      matchesCat = norm(product.category) === norm(selectedCategory);
+    }
+
     const query = searchQuery.toLowerCase().trim();
     const matchesSearch = query === '' || 
       product.name.toLowerCase().includes(query) ||
@@ -81,7 +91,11 @@ function ProductosContent() {
       <div className="catalog-hero-header">
         <span className="section-eyebrow">CATÁLOGO EN LÍNEA</span>
         <h1 className="catalog-main-title">
-          {selectedCategory === 'Todos' ? 'Artículos Disponibles' : `Colección ${selectedCategory}`}
+          {selectedCategory === 'Todos' 
+            ? 'Artículos Disponibles' 
+            : selectedCategory === 'SALE' 
+            ? 'Artículos en SALE' 
+            : `Colección ${selectedCategory}`}
         </h1>
         <p className="catalog-subtitle">
           Buscá por nombre, código de artículo o marca. Todos los precios están expresados en pesos argentinos.
@@ -118,18 +132,29 @@ function ProductosContent() {
         <div className="catalog-filters-scroll" role="tablist">
           {dynamicCategories.map(cat => {
             const isActive = norm(selectedCategory) === norm(cat);
+            const isSale = cat === 'SALE';
             const count = cat === 'Todos' 
               ? products.length 
+              : cat === 'SALE'
+              ? products.filter(p => p.isPromotion || (p.originalPrice && p.originalPrice > p.price)).length
               : products.filter(p => norm(p.category) === norm(cat)).length;
+
+            const icon = cat === 'Todos' 
+              ? '✦' 
+              : isSale 
+              ? '🔥' 
+              : (CATEGORIES_META[cat as StoreCategory]?.icon || '•');
 
             return (
               <button 
                 key={cat}
                 type="button"
-                className={`filter-pill ${isActive ? 'active' : ''}`}
+                className={`filter-pill ${isActive ? 'active' : ''} ${isSale ? 'filter-sale-pill' : ''}`}
                 onClick={() => handleSelectCategory(cat)}
               >
-                {cat} <span className="cat-pill-count">({count})</span>
+                <span className="filter-pill-icon">{icon}</span>
+                <span>{cat}</span>
+                <span className="cat-pill-count">({count})</span>
               </button>
             );
           })}

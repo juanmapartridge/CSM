@@ -76,7 +76,8 @@ export default function RootLayout({
               <ul className="footer-links">
                 <li><Link href="/">Inicio</Link></li>
                 <li><Link href="/productos">Catálogo Completo</Link></li>
-                <li><Link href="/ofertas">Ofertas</Link></li>
+                <li><Link href="/categorias">Categorías</Link></li>
+                <li><Link href="/ofertas" className="footer-sale-link">SALE 🔥</Link></li>
               </ul>
             </div>
 

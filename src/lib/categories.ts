@@ -1,6 +1,65 @@
-// Categorías oficiales de la tienda. Todo producto debe quedar en una de estas.
 export const STORE_CATEGORIES = ['COCINA', 'BAÑO', 'DECO', 'TEXTIL HOME', 'AROMAS', 'ALFOMBRAS'] as const;
 export type StoreCategory = typeof STORE_CATEGORIES[number];
+
+export interface CategoryMeta {
+  name: StoreCategory;
+  slug: string;
+  icon: string;
+  image: string;
+  tagline: string;
+  description: string;
+}
+
+export const CATEGORIES_META: Record<StoreCategory, CategoryMeta> = {
+  'COCINA': {
+    name: 'COCINA',
+    slug: 'COCINA',
+    icon: '🍽️',
+    image: '/images/product1.jpg',
+    tagline: 'Vajilla, menaje & cubertería',
+    description: 'Tazas, platos, fuentes, frascos, tablas y detalles que visten tu mesa.'
+  },
+  'BAÑO': {
+    name: 'BAÑO',
+    slug: 'BAÑO',
+    icon: '🛁',
+    image: '/images/product4.jpg',
+    tagline: 'Accesorios & detalles de tocador',
+    description: 'Dispensers, jaboneras, toallas, cestos y piezas que renuevan tu espacio.'
+  },
+  'DECO': {
+    name: 'DECO',
+    slug: 'DECO',
+    icon: '🏺',
+    image: '/images/bazar_vase.jpg',
+    tagline: 'Objetos con calidez & diseño',
+    description: 'Jarrones, bandejas, floreros, lámparas y piezas de cerámica y madera.'
+  },
+  'TEXTIL HOME': {
+    name: 'TEXTIL HOME',
+    slug: 'TEXTIL HOME',
+    icon: '🧵',
+    image: '/images/product2.jpg',
+    tagline: 'Mantas, almohadones & cortinas',
+    description: 'Tejidos nobles, gasas lavadas, manteles y fundas que aportan confort.'
+  },
+  'AROMAS': {
+    name: 'AROMAS',
+    slug: 'AROMAS',
+    icon: '🕯️',
+    image: '/images/product3.jpg',
+    tagline: 'Difusores, velas & sprays',
+    description: 'Fragancias envolventes de frutos, cítricos y flores para armonizar tus ambientes.'
+  },
+  'ALFOMBRAS': {
+    name: 'ALFOMBRAS',
+    slug: 'ALFOMBRAS',
+    icon: '🧶',
+    image: '/images/product5.jpg',
+    tagline: 'Felpudos, pies de cama & rústicas',
+    description: 'Texturas naturales, fibras y yute para dar bienvenida y calidez a cada piso.'
+  }
+};
 
 // Normaliza texto: mayúsculas, sin acentos, caracteres rotos (�) incluidos
 export function norm(s: unknown): string {

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
-import { STORE_CATEGORIES } from '@/lib/categories';
+import { STORE_CATEGORIES, CATEGORIES_META } from '@/lib/categories';
 
 interface CartItem {
   id: string;
@@ -209,48 +209,59 @@ export default function Header() {
               onMouseEnter={() => setCategoriesDropdownOpen(true)}
               onMouseLeave={() => setCategoriesDropdownOpen(false)}
             >
-              <button
-                type="button"
-                className={`nav-link nav-dropdown-toggle ${categoriesDropdownOpen ? 'active' : ''}`}
-                onClick={() => setCategoriesDropdownOpen(!categoriesDropdownOpen)}
+              <Link
+                href="/categorias"
+                className={`nav-link nav-dropdown-toggle ${categoriesDropdownOpen || pathname.startsWith('/categorias') ? 'active' : ''}`}
+                onClick={(e) => {
+                  // Si hace clic en móvil o con teclado permite ir directo a /categorias
+                }}
                 aria-haspopup="true"
                 aria-expanded={categoriesDropdownOpen}
               >
                 <span>Categorías</span>
                 <span className="dropdown-arrow-icon">▾</span>
-              </button>
+              </Link>
 
               {categoriesDropdownOpen && (
                 <div className="nav-categories-dropdown animate-fade-in" role="menu">
                   <Link 
-                    href="/productos" 
+                    href="/categorias" 
                     className="category-dropdown-link all-cats-link"
                     onClick={() => setCategoriesDropdownOpen(false)}
                     role="menuitem"
                   >
                     <span>✦ Ver Todas las Categorías</span>
+                    <span className="dropdown-count-pill">{STORE_CATEGORIES.length}</span>
                   </Link>
                   <div className="dropdown-separator"></div>
-                  {STORE_CATEGORIES.map(cat => (
-                    <Link
-                      key={cat}
-                      href={`/productos?cat=${encodeURIComponent(cat)}`}
-                      className="category-dropdown-link"
-                      onClick={() => setCategoriesDropdownOpen(false)}
-                      role="menuitem"
-                    >
-                      <span>{cat}</span>
-                    </Link>
-                  ))}
+                  {STORE_CATEGORIES.map(cat => {
+                    const meta = CATEGORIES_META[cat];
+                    return (
+                      <Link
+                        key={cat}
+                        href={`/productos?cat=${encodeURIComponent(cat)}`}
+                        className="category-dropdown-link"
+                        onClick={() => setCategoriesDropdownOpen(false)}
+                        role="menuitem"
+                      >
+                        <span className="dropdown-link-inner">
+                          <span className="cat-drop-icon">{meta?.icon || '•'}</span>
+                          <span>{cat}</span>
+                        </span>
+                        <span className="cat-drop-arrow">›</span>
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
             <Link 
               href="/ofertas" 
-              className={`nav-link ${pathname === '/ofertas' ? 'active' : ''}`}
+              className={`nav-link sale-nav-pill ${pathname === '/ofertas' ? 'active' : ''}`}
             >
-              Ofertas
+              <span>SALE</span>
+              <span className="sale-flame-icon">🔥</span>
             </Link>
           </nav>
 
@@ -414,24 +425,27 @@ export default function Header() {
                   {mobileCategoriesOpen && (
                     <div className="mobile-category-submenu animate-fade-in">
                       <Link 
-                        href="/productos"
+                        href="/categorias"
                         className="mobile-subcat-link all-products-link"
                         onClick={() => setMobileMenuOpen(false)}
                       >
                         <span className="subcat-bullet">✦</span>
-                        <span>Ver Todo el Catálogo</span>
+                        <span>Ver Todas las Categorías</span>
                       </Link>
-                      {STORE_CATEGORIES.map(cat => (
-                        <Link
-                          key={cat}
-                          href={`/productos?cat=${encodeURIComponent(cat)}`}
-                          className="mobile-subcat-link"
-                          onClick={() => setMobileMenuOpen(false)}
-                        >
-                          <span className="subcat-bullet">•</span>
-                          <span>{cat}</span>
-                        </Link>
-                      ))}
+                      {STORE_CATEGORIES.map(cat => {
+                        const meta = CATEGORIES_META[cat];
+                        return (
+                          <Link
+                            key={cat}
+                            href={`/productos?cat=${encodeURIComponent(cat)}`}
+                            className="mobile-subcat-link"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            <span className="subcat-bullet">{meta?.icon || '•'}</span>
+                            <span>{cat}</span>
+                          </Link>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -447,11 +461,14 @@ export default function Header() {
 
                 <Link 
                   href="/ofertas" 
-                  className={`mobile-nav-item ${pathname === '/ofertas' ? 'active' : ''}`}
+                  className={`mobile-nav-item mobile-sale-item ${pathname === '/ofertas' ? 'active' : ''}`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span>Ofertas</span>
-                  <span className="arrow-nav">→</span>
+                  <span className="sale-mobile-label">
+                    <span>SALE</span>
+                    <span className="sale-badge-mini">OFERTAS</span>
+                  </span>
+                  <span className="arrow-nav">🔥</span>
                 </Link>
 
                 <Link 
