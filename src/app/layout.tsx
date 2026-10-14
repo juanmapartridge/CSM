@@ -77,7 +77,8 @@ export default function RootLayout({
                 <li><Link href="/">Inicio</Link></li>
                 <li><Link href="/productos">Catálogo Completo</Link></li>
                 <li><Link href="/categorias">Categorías</Link></li>
-                <li><Link href="/ofertas" className="footer-sale-link">SALE 🔥</Link></li>
+                <li><Link href="/ofertas" className="footer-sale-link">SALE</Link></li>
+                <li><Link href="/admin">Panel de Gestión</Link></li>
               </ul>
             </div>
 

@@ -25,7 +25,6 @@ export default async function OfertasPage() {
 
         <div className="promo-highlight-banner">
           <div className="promo-banner-badge">
-            <span className="badge-flame">🔥</span>
             <span>SALE EXCLUSIVO</span>
           </div>
           <p className="promo-banner-desc">
@@ -37,7 +36,12 @@ export default async function OfertasPage() {
       {/* Grid */}
       {promotions.length === 0 ? (
         <div className="catalog-empty">
-          <span className="empty-icon">🏷️</span>
+          <div className="empty-icon-wrap" style={{ display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.5 }}>
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+          </div>
           <h3>No hay artículos en SALE en este momento</h3>
           <p>Visitá nuestro catálogo completo para descubrir todos los artículos disponibles de la tienda.</p>
           <Link href="/productos" className="btn-primary">

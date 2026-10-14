@@ -42,22 +42,17 @@ export default async function Home() {
       <section className="categories-strip-wrapper container">
         <div className="categories-strip" role="navigation" aria-label="Categorías de productos">
           <Link href="/productos" className="category-capsule active-capsule">
-            <span className="capsule-icon">✦</span>
             <span className="capsule-label">Todos</span>
           </Link>
-          {STORE_CATEGORIES.map((cat) => {
-            const meta = CATEGORIES_META[cat];
-            return (
-              <Link 
-                key={cat} 
-                href={`/productos?cat=${encodeURIComponent(cat)}`} 
-                className="category-capsule"
-              >
-                <span className="capsule-icon">{meta?.icon || '•'}</span>
-                <span className="capsule-label">{cat}</span>
-              </Link>
-            );
-          })}
+          {STORE_CATEGORIES.map((cat) => (
+            <Link 
+              key={cat} 
+              href={`/productos?cat=${encodeURIComponent(cat)}`} 
+              className="category-capsule"
+            >
+              <span className="capsule-label">{cat}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -119,7 +114,6 @@ export default async function Home() {
                   <span className="cat-card-home-count">{count} art.</span>
                 </div>
                 <div className="cat-card-home-meta">
-                  <span className="cat-card-home-icon">{meta.icon}</span>
                   <span className="cat-card-home-name">{cat}</span>
                 </div>
               </Link>

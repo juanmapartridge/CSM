@@ -79,7 +79,7 @@ export default function Header() {
       });
 
       // Show toast
-      setToastMessage(`✓ ${product.name} agregado a tu bolsa`);
+      setToastMessage(`${product.name} agregado a tu bolsa`);
       setTimeout(() => setToastMessage(null), 3200);
     };
 
@@ -136,7 +136,11 @@ export default function Header() {
       {toastMessage && (
         <div className="cart-toast" role="status">
           <div className="toast-content">
-            <span className="toast-icon">🛍️</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="toast-icon-svg">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
             <span className="toast-text">{toastMessage}</span>
             <button 
               type="button" 
@@ -154,7 +158,7 @@ export default function Header() {
         <div className="container announcement-inner">
           <div className="announcement-marquee">
             <span className="announcement-item">
-              <span className="ribbon-sparkle">✦</span> ENVÍOS A TODO EL PAÍS
+              ENVÍOS A TODO EL PAÍS
             </span>
             <span className="bullet-sep">•</span>
             <span className="announcement-item">
@@ -230,28 +234,24 @@ export default function Header() {
                     onClick={() => setCategoriesDropdownOpen(false)}
                     role="menuitem"
                   >
-                    <span>✦ Ver Todas las Categorías</span>
+                    <span>Ver Todas las Categorías</span>
                     <span className="dropdown-count-pill">{STORE_CATEGORIES.length}</span>
                   </Link>
                   <div className="dropdown-separator"></div>
-                  {STORE_CATEGORIES.map(cat => {
-                    const meta = CATEGORIES_META[cat];
-                    return (
-                      <Link
-                        key={cat}
-                        href={`/productos?cat=${encodeURIComponent(cat)}`}
-                        className="category-dropdown-link"
-                        onClick={() => setCategoriesDropdownOpen(false)}
-                        role="menuitem"
-                      >
-                        <span className="dropdown-link-inner">
-                          <span className="cat-drop-icon">{meta?.icon || '•'}</span>
-                          <span>{cat}</span>
-                        </span>
-                        <span className="cat-drop-arrow">›</span>
-                      </Link>
-                    );
-                  })}
+                  {STORE_CATEGORIES.map(cat => (
+                    <Link
+                      key={cat}
+                      href={`/productos?cat=${encodeURIComponent(cat)}`}
+                      className="category-dropdown-link"
+                      onClick={() => setCategoriesDropdownOpen(false)}
+                      role="menuitem"
+                    >
+                      <span className="dropdown-link-inner">
+                        <span>{cat}</span>
+                      </span>
+                      <span className="cat-drop-arrow">›</span>
+                    </Link>
+                  ))}
                 </div>
               )}
             </div>
@@ -261,7 +261,6 @@ export default function Header() {
               className={`nav-link sale-nav-pill ${pathname === '/ofertas' ? 'active' : ''}`}
             >
               <span>SALE</span>
-              <span className="sale-flame-icon">🔥</span>
             </Link>
           </nav>
 
@@ -429,23 +428,20 @@ export default function Header() {
                         className="mobile-subcat-link all-products-link"
                         onClick={() => setMobileMenuOpen(false)}
                       >
-                        <span className="subcat-bullet">✦</span>
                         <span>Ver Todas las Categorías</span>
+                        <span className="subcat-arrow">→</span>
                       </Link>
-                      {STORE_CATEGORIES.map(cat => {
-                        const meta = CATEGORIES_META[cat];
-                        return (
-                          <Link
-                            key={cat}
-                            href={`/productos?cat=${encodeURIComponent(cat)}`}
-                            className="mobile-subcat-link"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <span className="subcat-bullet">{meta?.icon || '•'}</span>
-                            <span>{cat}</span>
-                          </Link>
-                        );
-                      })}
+                      {STORE_CATEGORIES.map(cat => (
+                        <Link
+                          key={cat}
+                          href={`/productos?cat=${encodeURIComponent(cat)}`}
+                          className="mobile-subcat-link"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          <span>{cat}</span>
+                          <span className="subcat-arrow">›</span>
+                        </Link>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -468,16 +464,24 @@ export default function Header() {
                     <span>SALE</span>
                     <span className="sale-badge-mini">OFERTAS</span>
                   </span>
-                  <span className="arrow-nav">🔥</span>
+                  <span className="arrow-nav">→</span>
                 </Link>
 
                 <Link 
                   href="/admin" 
-                  className={`mobile-nav-item ${pathname === '/admin' ? 'active' : ''}`}
+                  className={`mobile-nav-item mobile-admin-link ${pathname === '/admin' ? 'active' : ''}`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span>Gestión de Stock</span>
-                  <span className="arrow-nav">⚙</span>
+                  <span className="admin-link-content">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="7" height="7"></rect>
+                      <rect x="14" y="3" width="7" height="7"></rect>
+                      <rect x="14" y="14" width="7" height="7"></rect>
+                      <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Panel de Gestión (Stock)</span>
+                  </span>
+                  <span className="arrow-nav">→</span>
                 </Link>
               </nav>
 
@@ -530,7 +534,13 @@ export default function Header() {
             <div className="cart-drawer-items">
               {cartItems.length === 0 ? (
                 <div className="cart-empty-state">
-                  <span className="empty-cart-icon">🛍️</span>
+                  <div className="empty-cart-icon-wrap">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.5 }}>
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                  </div>
                   <h4>Tu bolsa está vacía</h4>
                   <p>Explorá nuestro catálogo de bazar para seleccionar artículos.</p>
                   <Link 

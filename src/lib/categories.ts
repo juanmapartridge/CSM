@@ -14,7 +14,7 @@ export const CATEGORIES_META: Record<StoreCategory, CategoryMeta> = {
   'COCINA': {
     name: 'COCINA',
     slug: 'COCINA',
-    icon: '🍽️',
+    icon: '',
     image: '/images/product1.jpg',
     tagline: 'Vajilla, menaje & cubertería',
     description: 'Tazas, platos, fuentes, frascos, tablas y detalles que visten tu mesa.'
@@ -22,7 +22,7 @@ export const CATEGORIES_META: Record<StoreCategory, CategoryMeta> = {
   'BAÑO': {
     name: 'BAÑO',
     slug: 'BAÑO',
-    icon: '🛁',
+    icon: '',
     image: '/images/product4.jpg',
     tagline: 'Accesorios & detalles de tocador',
     description: 'Dispensers, jaboneras, toallas, cestos y piezas que renuevan tu espacio.'
@@ -30,7 +30,7 @@ export const CATEGORIES_META: Record<StoreCategory, CategoryMeta> = {
   'DECO': {
     name: 'DECO',
     slug: 'DECO',
-    icon: '🏺',
+    icon: '',
     image: '/images/bazar_vase.jpg',
     tagline: 'Objetos con calidez & diseño',
     description: 'Jarrones, bandejas, floreros, lámparas y piezas de cerámica y madera.'
@@ -38,7 +38,7 @@ export const CATEGORIES_META: Record<StoreCategory, CategoryMeta> = {
   'TEXTIL HOME': {
     name: 'TEXTIL HOME',
     slug: 'TEXTIL HOME',
-    icon: '🧵',
+    icon: '',
     image: '/images/product2.jpg',
     tagline: 'Mantas, almohadones & cortinas',
     description: 'Tejidos nobles, gasas lavadas, manteles y fundas que aportan confort.'
@@ -46,7 +46,7 @@ export const CATEGORIES_META: Record<StoreCategory, CategoryMeta> = {
   'AROMAS': {
     name: 'AROMAS',
     slug: 'AROMAS',
-    icon: '🕯️',
+    icon: '',
     image: '/images/product3.jpg',
     tagline: 'Difusores, velas & sprays',
     description: 'Fragancias envolventes de frutos, cítricos y flores para armonizar tus ambientes.'
@@ -54,7 +54,7 @@ export const CATEGORIES_META: Record<StoreCategory, CategoryMeta> = {
   'ALFOMBRAS': {
     name: 'ALFOMBRAS',
     slug: 'ALFOMBRAS',
-    icon: '🧶',
+    icon: '',
     image: '/images/product5.jpg',
     tagline: 'Felpudos, pies de cama & rústicas',
     description: 'Texturas naturales, fibras y yute para dar bienvenida y calidez a cada piso.'

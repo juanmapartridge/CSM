@@ -429,12 +429,15 @@ p {
 
 @media (max-width: 640px) {
   .admin-btn-text {
-    display: none;
+    display: inline;
+    font-size: 0.72rem;
+    font-weight: 700;
   }
   .admin-badge-btn {
-    padding: 8px;
-    width: 36px;
-    height: 36px;
+    padding: 5px 10px;
+    height: 32px;
+    width: auto;
+    gap: 5px;
     justify-content: center;
   }
 }
@@ -2978,7 +2981,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
 
 @media (max-width: 400px) {
   .catalog-main-title { font-size: 1.8rem; }
-  .header .admin-badge-btn { display: none; }
 }
 
 /* ==========================================================================
@@ -3065,12 +3067,13 @@ html, body { overflow-x: hidden; max-width: 100%; }
   margin: 6px 8px;
 }
 
-/* Mobile Drawer Categorías Accordion */
+/* Mobile Drawer Categorías Accordion - Clean, High Contrast */
 .mobile-nav-group-wrapper {
-  margin: 4px 0;
+  margin: 6px 0;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #FFFFFF;
+  border: 1px solid rgba(75, 50, 30, 0.12);
+  box-shadow: 0 2px 8px rgba(60, 40, 25, 0.04);
   overflow: hidden;
 }
 
@@ -3079,80 +3082,98 @@ html, body { overflow-x: hidden; max-width: 100%; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 13px 16px;
-  font-size: 1.05rem;
+  padding: 12px 14px;
+  font-size: 0.96rem;
   font-weight: 600;
-  color: #FFFFFF;
-  background: transparent;
+  color: var(--text-main) !important;
+  background: #FFFFFF;
   border: none;
   cursor: pointer;
   text-align: left;
+  transition: background var(--transition-fast);
+}
+
+.mobile-nav-group-header:hover {
+  background: var(--bg-subtle);
 }
 
 .group-title-with-badge {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cats-count-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(217, 180, 143, 0.25);
-  color: #D9B48F;
+  background: rgba(146, 84, 51, 0.1);
+  color: var(--accent-terracotta);
 }
 
 .accordion-chevron {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   transition: transform 0.25s ease;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-muted);
 }
 
 .accordion-chevron.open {
   transform: rotate(180deg);
-  color: #D9B48F;
+  color: var(--accent-terracotta);
 }
 
 .mobile-category-submenu {
-  padding: 4px 12px 12px 16px;
+  padding: 6px 8px 10px 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: #FDFBF8;
+  border-top: 1px solid rgba(75, 50, 30, 0.08);
 }
 
 .mobile-subcat-link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+  justify-content: space-between;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-main) !important;
+  background: #FFFFFF;
+  border: 1px solid rgba(75, 50, 30, 0.06);
   border-radius: var(--radius-xs);
   transition: all var(--transition-fast);
 }
 
 .mobile-subcat-link:hover,
 .mobile-subcat-link:active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
-  transform: translateX(4px);
+  background: #F4EFEA;
+  color: var(--accent-terracotta) !important;
+  border-color: rgba(146, 84, 51, 0.25);
+  transform: translateX(3px);
 }
 
 .mobile-subcat-link.all-products-link {
-  color: #D9B48F;
-  font-weight: 600;
+  background: rgba(146, 84, 51, 0.07);
+  color: var(--accent-terracotta) !important;
+  border-color: rgba(146, 84, 51, 0.18);
+  font-weight: 700;
 }
 
-.subcat-bullet {
-  font-size: 0.75rem;
-  opacity: 0.7;
+.subcat-arrow {
+  color: var(--text-subtle);
+  font-size: 0.85rem;
+  transition: transform var(--transition-fast);
+}
+
+.mobile-subcat-link:hover .subcat-arrow {
+  color: var(--accent-terracotta);
+  transform: translateX(2px);
 }
 
 /* ==========================================================================
@@ -4007,10 +4028,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
   transform: translateY(-1px) !important;
 }
 
-.sale-flame-icon {
-  font-size: 0.85rem;
-}
-
 /* Mobile Drawer SALE link */
 .mobile-sale-item {
   background: rgba(198, 40, 40, 0.08) !important;
@@ -4328,6 +4345,28 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .footer-sale-link {
   color: #D9B48F !important;
   font-weight: 700 !important;
+}
+
+/* Mobile Drawer Admin Link */
+.mobile-admin-link {
+  background: #F4EFEA !important;
+  border: 1px solid rgba(146, 84, 51, 0.22) !important;
+  color: var(--accent-terracotta) !important;
+  margin-top: 6px !important;
+  font-weight: 700 !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.mobile-admin-link:hover {
+  background: #EFE7DC !important;
+  border-color: var(--accent-terracotta) !important;
+}
+
+.admin-link-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
 }
 
 

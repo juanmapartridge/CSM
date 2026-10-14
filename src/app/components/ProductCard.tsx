@@ -163,7 +163,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 onClick={handleAddToCart}
                 aria-label={`Agregar ${product.name} a la bolsa`}
               >
-                {added ? '✓ Agregado a la bolsa' : '+ Agregar a la bolsa'}
+                {added ? 'Agregado a la bolsa' : '+ Agregar a la bolsa'}
               </button>
             ) : (
               <a 
@@ -239,7 +239,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 className={`mobile-add-btn ${added ? 'added' : ''}`}
                 onClick={handleAddToCart}
               >
-                {added ? '✓ En bolsa' : '+ Agregar'}
+                {added ? 'En bolsa' : '+ Agregar'}
               </button>
             ) : (
               <a 
@@ -435,7 +435,7 @@ export default function ProductCard({ product }: { product: Product }) {
                       className={`btn-primary modal-buy-btn ${added ? 'added' : ''}`}
                       onClick={handleAddToCart}
                     >
-                      {added ? '✓ ¡Agregado a tu bolsa de compras!' : '+ Agregar a la bolsa de compras'}
+                      {added ? '¡Agregado a tu bolsa de compras!' : '+ Agregar a la bolsa de compras'}
                     </button>
                   ) : (
                     <div className="out-of-stock-notice">
@@ -457,7 +457,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 </div>
 
                 <div className="modal-guarantee-note">
-                  <span>✦ Envíos a todo el país • Coordinación directa con atención al cliente</span>
+                  <span>Envíos a todo el país • Coordinación directa con atención al cliente</span>
                 </div>
               </div>
             </div>

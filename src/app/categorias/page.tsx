@@ -32,22 +32,17 @@ export default async function CategoriasPage() {
         {/* Quick pills bar */}
         <div className="categories-strip" style={{ marginTop: '22px', justifyContent: 'center' }}>
           <Link href="/productos" className="category-capsule">
-            <span className="capsule-icon">✦</span>
             <span className="capsule-label">Ver Todo ({products.length})</span>
           </Link>
-          {STORE_CATEGORIES.map((cat) => {
-            const meta = CATEGORIES_META[cat];
-            return (
-              <Link 
-                key={cat} 
-                href={`/productos?cat=${encodeURIComponent(cat)}`} 
-                className="category-capsule"
-              >
-                <span className="capsule-icon">{meta.icon}</span>
-                <span className="capsule-label">{cat} ({categoryCounts[cat] || 0})</span>
-              </Link>
-            );
-          })}
+          {STORE_CATEGORIES.map((cat) => (
+            <Link 
+              key={cat} 
+              href={`/productos?cat=${encodeURIComponent(cat)}`} 
+              className="category-capsule"
+            >
+              <span className="capsule-label">{cat} ({categoryCounts[cat] || 0})</span>
+            </Link>
+          ))}
         </div>
       </div>
 
@@ -79,7 +74,6 @@ export default async function CategoriasPage() {
 
               <div className="cat-card-content">
                 <div className="cat-card-header-row">
-                  <span className="cat-card-icon">{meta.icon}</span>
                   <span className="cat-card-tagline">{meta.tagline}</span>
                 </div>
                 <h2 className="cat-card-title">{meta.name}</h2>

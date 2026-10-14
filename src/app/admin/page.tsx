@@ -107,7 +107,7 @@ export default function AdminPanel() {
         setIsAuthenticated(true);
         setAuthError('');
         setPasswordInput('');
-        showNotification('✓ Bienvenido al Panel de Autogestión');
+        showNotification('Bienvenido al Panel de Autogestión');
       } else {
         setAuthError(data.error || 'Contraseña incorrecta. Por favor verificá los datos ingresados.');
       }
@@ -177,7 +177,7 @@ export default function AdminPanel() {
             image: updated[0] || result.urls[0]
           };
         });
-        showNotification(`✓ ${result.urls.length} fotos subidas con éxito`);
+        showNotification(`${result.urls.length} fotos subidas con éxito`);
       } else {
         showNotification(result.error || 'Error al subir las fotos', 'error');
       }
@@ -214,7 +214,7 @@ export default function AdminPanel() {
             image: slotIndex === 0 || !prev.image ? result.url : prev.image
           };
         });
-        showNotification(`✓ Foto ${slotIndex + 1} subida con éxito`);
+        showNotification(`Foto ${slotIndex + 1} subida con éxito`);
       } else {
         showNotification(result.error || 'Error al subir la foto', 'error');
       }
@@ -335,7 +335,7 @@ export default function AdminPanel() {
           body: JSON.stringify({ ...payload, id: editingProduct.id })
         });
         if (res.ok) {
-          showNotification('✓ Artículo modificado con éxito');
+          showNotification('Artículo modificado con éxito');
         }
       } else {
         const res = await fetch('/api/products', {
@@ -344,7 +344,7 @@ export default function AdminPanel() {
           body: JSON.stringify(payload)
         });
         if (res.ok) {
-          showNotification('✓ Nuevo artículo agregado al catálogo');
+          showNotification('Nuevo artículo agregado al catálogo');
         }
       }
       
@@ -800,7 +800,7 @@ export default function AdminPanel() {
                     <circle cx="8.5" cy="8.5" r="1.5"></circle>
                     <polyline points="21 15 16 10 5 21"></polyline>
                   </svg>
-                  <span>{uploadingImage ? 'Subiendo fotos...' : '✦ Subir hasta 3 Fotos a la vez'}</span>
+                  <span>{uploadingImage ? 'Subiendo fotos...' : 'Subir hasta 3 Fotos a la vez'}</span>
                 </button>
               </div>
 
@@ -838,7 +838,10 @@ export default function AdminPanel() {
                           />
                         ) : (
                           <div className="slot-empty-placeholder">
-                            <span className="placeholder-icon">📷</span>
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.4, marginBottom: '4px' }}>
+                              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                              <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
                             <span className="placeholder-text">Sin foto</span>
                           </div>
                         )}
@@ -1056,7 +1059,10 @@ export default function AdminPanel() {
                 gap: '0.75rem',
                 alignItems: 'flex-start'
               }}>
-                <span style={{ fontSize: '1.25rem', lineHeight: 1 }}>🔒</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}>
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
                 <div>
                   <strong style={{ display: 'block', color: 'var(--csm-text-primary, #1e293b)', marginBottom: '0.25rem' }}>
                     Máxima Privacidad Activada

@@ -139,12 +139,6 @@ function ProductosContent() {
               ? products.filter(p => p.isPromotion || (p.originalPrice && p.originalPrice > p.price)).length
               : products.filter(p => norm(p.category) === norm(cat)).length;
 
-            const icon = cat === 'Todos' 
-              ? '✦' 
-              : isSale 
-              ? '🔥' 
-              : (CATEGORIES_META[cat as StoreCategory]?.icon || '•');
-
             return (
               <button 
                 key={cat}
@@ -152,7 +146,6 @@ function ProductosContent() {
                 className={`filter-pill ${isActive ? 'active' : ''} ${isSale ? 'filter-sale-pill' : ''}`}
                 onClick={() => handleSelectCategory(cat)}
               >
-                <span className="filter-pill-icon">{icon}</span>
                 <span>{cat}</span>
                 <span className="cat-pill-count">({count})</span>
               </button>
@@ -169,7 +162,12 @@ function ProductosContent() {
         </div>
       ) : filteredProducts.length === 0 ? (
         <div className="catalog-empty">
-          <span className="empty-icon">🔍</span>
+          <div className="empty-icon-wrap" style={{ display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.5 }}>
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
           <h3>No se encontraron artículos en {selectedCategory}</h3>
           <p>Probá buscando con otra palabra o seleccioná otra categoría.</p>
           <button 
