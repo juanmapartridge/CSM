@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/ofertas',
+        destination: '/productos?cat=SALE',
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

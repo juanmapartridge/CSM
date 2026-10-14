@@ -1,12 +1,22 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getProductsData, saveProductsData } from '@/lib/dataStorage';
 import { isAuthenticatedServer } from '@/lib/auth';
 
-// GET: Público para catálogo de la tienda
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+// GET: Público para catálogo de la tienda (siempre datos frescos sin caché vieja)
 export async function GET() {
   try {
     const products = await getProductsData();
-    return NextResponse.json(products);
+    return NextResponse.json(products, {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+      }
+    });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to read data' }, { status: 500 });
   }
@@ -32,6 +42,14 @@ export async function POST(request: Request) {
     products.push(newProduct);
     await saveProductsData(products);
     
+    try {
+      revalidatePath('/');
+      revalidatePath('/productos');
+      revalidatePath('/admin');
+      revalidatePath('/ofertas');
+      revalidatePath('/categorias');
+    } catch {}
+
     return NextResponse.json(newProduct, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to save data' }, { status: 500 });
@@ -49,10 +67,28 @@ export async function PUT(request: Request) {
     const body = await request.json();
     let products = await getProductsData();
     
-    const index = products.findIndex((p: any) => p.id === body.id || (p.code && p.code === body.code));
+    // Prioridad 1: Buscar por ID exacto
+    let index = -1;
+    if (body.id) {
+      index = products.findIndex((p: any) => String(p.id) === String(body.id));
+    }
+    // Prioridad 2: Buscar por código si no hubo match por ID
+    if (index === -1 && body.code) {
+      index = products.findIndex((p: any) => p.code && String(p.code) === String(body.code));
+    }
+
     if (index !== -1) {
       products[index] = { ...products[index], ...body };
       await saveProductsData(products);
+
+      try {
+        revalidatePath('/');
+        revalidatePath('/productos');
+        revalidatePath('/admin');
+        revalidatePath('/ofertas');
+        revalidatePath('/categorias');
+      } catch {}
+
       return NextResponse.json(products[index]);
     } else {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
@@ -79,6 +115,14 @@ export async function DELETE(request: Request) {
     products = products.filter((p: any) => p.id !== id);
     await saveProductsData(products);
     
+    try {
+      revalidatePath('/');
+      revalidatePath('/productos');
+      revalidatePath('/admin');
+      revalidatePath('/ofertas');
+      revalidatePath('/categorias');
+    } catch {}
+
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to delete data' }, { status: 500 });

@@ -64,7 +64,12 @@ export default function RootLayout({
                 >
                   WhatsApp Directo
                 </a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="social-pill">
+                <a 
+                  href="https://www.instagram.com/casamuchomas/" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="social-pill"
+                >
                   Instagram
                 </a>
               </div>
@@ -77,7 +82,6 @@ export default function RootLayout({
                 <li><Link href="/">Inicio</Link></li>
                 <li><Link href="/productos">Catálogo Completo</Link></li>
                 <li><Link href="/categorias">Categorías</Link></li>
-                <li><Link href="/ofertas" className="footer-sale-link">SALE</Link></li>
                 <li><Link href="/admin">Panel de Gestión</Link></li>
               </ul>
             </div>

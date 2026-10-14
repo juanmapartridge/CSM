@@ -128,9 +128,17 @@ export default function AdminPanel() {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/products');
+      const res = await fetch(`/api/products?t=${Date.now()}`, {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-store, no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
       const data = await res.json();
-      setProducts(data);
+      if (Array.isArray(data)) {
+        setProducts(data);
+      }
     } catch (error) {
       console.error("Error cargando productos", error);
       showNotification('Error al cargar productos', 'error');
@@ -171,10 +179,11 @@ export default function AdminPanel() {
           result.urls.forEach((u: string, idx: number) => {
             if (idx < 3) updated[idx] = u;
           });
+          const firstAvailable = updated.find(Boolean) || result.urls[0] || '';
           return {
             ...prev,
             images: updated,
-            image: updated[0] || result.urls[0]
+            image: firstAvailable
           };
         });
         showNotification(`${result.urls.length} fotos subidas con éxito`);
@@ -208,10 +217,11 @@ export default function AdminPanel() {
         setFormData(prev => {
           const updated = [...prev.images];
           updated[slotIndex] = result.url;
+          const firstAvailable = updated.find(Boolean) || result.url;
           return {
             ...prev,
             images: updated,
-            image: slotIndex === 0 || !prev.image ? result.url : prev.image
+            image: slotIndex === 0 ? result.url : (updated[0] || firstAvailable)
           };
         });
         showNotification(`Foto ${slotIndex + 1} subida con éxito`);
@@ -231,10 +241,11 @@ export default function AdminPanel() {
     setFormData(prev => {
       const updated = [...prev.images];
       updated[slotIndex] = url;
+      const firstAvailable = updated.find(Boolean) || '';
       return {
         ...prev,
         images: updated,
-        image: slotIndex === 0 ? url : prev.image
+        image: slotIndex === 0 ? url : (updated[0] || firstAvailable)
       };
     });
   };
@@ -252,14 +263,32 @@ export default function AdminPanel() {
     });
   };
 
+  const handleMakeCoverPhoto = (slotIndex: number) => {
+    setFormData(prev => {
+      const target = prev.images[slotIndex];
+      if (!target) return prev;
+      const updated = [...prev.images];
+      const oldCover = updated[0];
+      updated[0] = target;
+      updated[slotIndex] = oldCover;
+      return {
+        ...prev,
+        images: updated,
+        image: target
+      };
+    });
+    showNotification('Foto establecida como portada principal');
+  };
+
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
     const loadedImages: string[] = (Array.isArray(product.images) && product.images.length > 0)
-      ? [...product.images]
-      : (product.image ? [product.image] : []);
+      ? [...product.images.map(img => (img || '').trim()).filter(Boolean)]
+      : (product.image && product.image.trim() ? [product.image.trim()] : []);
     while (loadedImages.length < 3) {
       loadedImages.push('');
     }
+    const primaryImg = loadedImages[0] || product.image || '';
     setFormData({
       code: product.code || '',
       name: product.name,
@@ -270,8 +299,8 @@ export default function AdminPanel() {
       price: product.price ? product.price.toString() : '',
       originalPrice: product.originalPrice ? product.originalPrice.toString() : '',
       stock: (typeof product.qty !== 'undefined' ? product.qty : product.stock || 0).toString(),
-      image: loadedImages[0] || product.image || '',
-      images: loadedImages.slice(0, 3),
+      image: primaryImg,
+      images: [loadedImages[0] || primaryImg, loadedImages[1] || '', loadedImages[2] || ''],
       isPromotion: product.isPromotion || false
     });
     window.scrollTo({ top: 320, behavior: 'smooth' });
@@ -283,6 +312,7 @@ export default function AdminPanel() {
       const res = await fetch(`/api/products?id=${id}`, { method: 'DELETE' });
       if (res.ok) {
         showNotification(`"${name}" ha sido eliminado`);
+        setProducts(prev => prev.filter(p => p.id !== id));
         fetchProducts();
       }
     } catch (error) {
@@ -314,7 +344,7 @@ export default function AdminPanel() {
     
     const stockVal = parseInt(formData.stock, 10) || 0;
     const cleanImages = (formData.images || []).map(img => (img || '').trim()).filter(Boolean).slice(0, 3);
-    const primaryPhoto = cleanImages[0] || formData.image || '/images/bazar_cutlery.jpg';
+    const primaryPhoto = cleanImages[0] || (formData.image && formData.image.trim()) || '/images/bazar_cutlery.jpg';
     const finalImages = cleanImages.length > 0 ? cleanImages : [primaryPhoto];
 
     const payload = {
@@ -335,7 +365,15 @@ export default function AdminPanel() {
           body: JSON.stringify({ ...payload, id: editingProduct.id })
         });
         if (res.ok) {
+          const updatedProduct = await res.json().catch(() => null);
+          const finalItem = updatedProduct || { ...payload, id: editingProduct.id };
+          // Actualización optimista inmediata en la lista en pantalla
+          setProducts(prev => prev.map(p => p.id === editingProduct.id ? { ...p, ...finalItem } : p));
           showNotification('Artículo modificado con éxito');
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          showNotification(errData.error || 'Error al modificar el artículo', 'error');
+          return;
         }
       } else {
         const res = await fetch('/api/products', {
@@ -344,12 +382,20 @@ export default function AdminPanel() {
           body: JSON.stringify(payload)
         });
         if (res.ok) {
+          const newProduct = await res.json().catch(() => null);
+          if (newProduct) {
+            setProducts(prev => [newProduct, ...prev]);
+          }
           showNotification('Nuevo artículo agregado al catálogo');
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          showNotification(errData.error || 'Error al crear el artículo', 'error');
+          return;
         }
       }
       
       resetForm();
-      fetchProducts();
+      await fetchProducts();
     } catch (error) {
       showNotification('Error guardando el artículo', 'error');
     }
@@ -371,6 +417,10 @@ export default function AdminPanel() {
       images: ['', '', ''],
       isPromotion: false
     });
+    if (slotPhotoRef0.current) slotPhotoRef0.current.value = '';
+    if (slotPhotoRef1.current) slotPhotoRef1.current.value = '';
+    if (slotPhotoRef2.current) slotPhotoRef2.current.value = '';
+    if (multiPhotoInputRef.current) multiPhotoInputRef.current.value = '';
   };
 
   // Backup handlers
@@ -815,16 +865,37 @@ export default function AdminPanel() {
                     <div key={slotIdx} className={`photo-slot-card ${currentUrl ? 'has-image' : 'empty'}`}>
                       <div className="slot-card-header">
                         <span className="slot-title">{slotLabel}</span>
-                        {currentUrl && (
-                          <button
-                            type="button"
-                            className="btn-slot-remove"
-                            onClick={() => handleRemoveSlotPhoto(slotIdx)}
-                            title="Eliminar foto"
-                          >
-                            ✕ Quitar
-                          </button>
-                        )}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          {slotIdx > 0 && currentUrl && (
+                            <button
+                              type="button"
+                              onClick={() => handleMakeCoverPhoto(slotIdx)}
+                              title="Definir esta foto como portada principal"
+                              style={{
+                                background: 'rgba(217, 119, 6, 0.12)',
+                                border: '1px solid rgba(217, 119, 6, 0.3)',
+                                borderRadius: '6px',
+                                color: '#b45309',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                padding: '2px 7px',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              ⭐ Portada
+                            </button>
+                          )}
+                          {currentUrl && (
+                            <button
+                              type="button"
+                              className="btn-slot-remove"
+                              onClick={() => handleRemoveSlotPhoto(slotIdx)}
+                              title="Eliminar foto"
+                            >
+                              ✕ Quitar
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       {/* Vista previa o placeholder */}
@@ -958,7 +1029,7 @@ export default function AdminPanel() {
                   <div key={p.id} className="inventory-item-card">
                     <div className="item-thumbnail">
                       <img 
-                        src={p.image || '/images/bazar_cutlery.jpg'} 
+                        src={p.image || (Array.isArray(p.images) && p.images[0]) || '/images/bazar_cutlery.jpg'} 
                         alt={p.name} 
                         onError={(e) => { (e.target as HTMLImageElement).src = '/images/bazar_cutlery.jpg'; }} 
                       />

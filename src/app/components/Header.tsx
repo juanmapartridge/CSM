@@ -255,13 +255,6 @@ export default function Header() {
                 </div>
               )}
             </div>
-
-            <Link 
-              href="/ofertas" 
-              className={`nav-link sale-nav-pill ${pathname === '/ofertas' ? 'active' : ''}`}
-            >
-              <span>SALE</span>
-            </Link>
           </nav>
 
           {/* Centered Brand Identity - Using casa_vtracer_transparent.svg */}
@@ -456,18 +449,6 @@ export default function Header() {
                 </Link>
 
                 <Link 
-                  href="/ofertas" 
-                  className={`mobile-nav-item mobile-sale-item ${pathname === '/ofertas' ? 'active' : ''}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <span className="sale-mobile-label">
-                    <span>SALE</span>
-                    <span className="sale-badge-mini">OFERTAS</span>
-                  </span>
-                  <span className="arrow-nav">→</span>
-                </Link>
-
-                <Link 
                   href="/admin" 
                   className={`mobile-nav-item mobile-admin-link ${pathname === '/admin' ? 'active' : ''}`}
                   onClick={() => setMobileMenuOpen(false)}
@@ -486,19 +467,47 @@ export default function Header() {
               </nav>
 
               <div className="drawer-assistance-card">
-                <span className="concierge-tag">ATENCIÓN & PEDIDOS</span>
-                <p>Consultanos stock, medidas o envíos directamente por WhatsApp.</p>
-                <a 
-                  href="https://wa.me/5493472498510?text=Hola%20Casa%20Mucho%20M%C3%A1s%2C%20quisiera%20consultar%20por%20los%20productos%20de%20bazar" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="btn-whatsapp-drawer"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12.031 2C6.5 2 2 6.5 2 12.031c0 1.95.556 3.774 1.523 5.32L2.094 22l4.82-.996a10.02 10.02 0 0 0 5.117 1.398c5.531 0 10.031-4.5 10.031-10.031S17.562 2 12.031 2zm5.727 14.168c-.238.672-1.39 1.285-1.922 1.344-.504.055-.992.215-3.328-.707-2.617-1.035-4.32-3.691-4.453-3.867-.133-.176-1.074-1.426-1.074-2.723 0-1.297.684-1.934.926-2.195.242-.262.531-.328.707-.328.176 0 .352.004.504.012.164.008.383-.062.598.453.223.535.758 1.848.824 1.984.066.137.11.297.02.473-.09.176-.133.285-.266.441-.133.156-.277.348-.398.469-.133.133-.27.277-.117.543.152.266.684 1.129 1.469 1.828 1.012.902 1.867 1.184 2.133 1.316.266.133.422.11.578-.066.156-.176.664-.77.844-1.035.176-.266.355-.223.594-.133.242.09 1.531.723 1.797.855.266.133.441.199.508.312.066.113.066.656-.172 1.328z"/>
-                  </svg>
-                  Escribir a la Vendedora
-                </a>
+                <span className="concierge-tag">ATENCIÓN & REDES</span>
+                <p>Consultanos stock, medidas o envíos directamente por WhatsApp o Instagram.</p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+                  <a 
+                    href="https://wa.me/5493472498510?text=Hola%20Casa%20Mucho%20M%C3%A1s%2C%20quisiera%20consultar%20por%20los%20productos%20de%20bazar" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="btn-whatsapp-drawer"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12.031 2C6.5 2 2 6.5 2 12.031c0 1.95.556 3.774 1.523 5.32L2.094 22l4.82-.996a10.02 10.02 0 0 0 5.117 1.398c5.531 0 10.031-4.5 10.031-10.031S17.562 2 12.031 2zm5.727 14.168c-.238.672-1.39 1.285-1.922 1.344-.504.055-.992.215-3.328-.707-2.617-1.035-4.32-3.691-4.453-3.867-.133-.176-1.074-1.426-1.074-2.723 0-1.297.684-1.934.926-2.195.242-.262.531-.328.707-.328.176 0 .352.004.504.012.164.008.383-.062.598.453.223.535.758 1.848.824 1.984.066.137.11.297.02.473-.09.176-.133.285-.266.441-.133.156-.277.348-.398.469-.133.133-.27.277-.117.543.152.266.684 1.129 1.469 1.828 1.012.902 1.867 1.184 2.133 1.316.266.133.422.11.578-.066.156-.176.664-.77.844-1.035.176-.266.355-.223.594-.133.242.09 1.531.723 1.797.855.266.133.441.199.508.312.066.113.066.656-.172 1.328z"/>
+                    </svg>
+                    Escribir a la Vendedora
+                  </a>
+                  <a 
+                    href="https://www.instagram.com/casamuchomas/" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="btn-instagram-drawer"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      padding: '10px 14px',
+                      borderRadius: '10px',
+                      background: 'linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
+                      color: '#ffffff',
+                      fontSize: '0.86rem',
+                      fontWeight: 600,
+                      textDecoration: 'none'
+                    }}
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                    Instagram @casamuchomas
+                  </a>
+                </div>
               </div>
             </div>
           </div>

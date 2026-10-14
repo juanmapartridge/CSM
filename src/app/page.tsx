@@ -64,7 +64,7 @@ export default async function Home() {
               <span className="section-eyebrow promo-eyebrow">OPORTUNIDADES DE TEMPORADA</span>
               <h2 className="section-heading sale-heading-text">SALE</h2>
             </div>
-            <Link href="/ofertas" className="link-editorial sale-link-editorial">
+            <Link href="/productos?cat=SALE" className="link-editorial sale-link-editorial">
               <span>Ver todo el SALE ({promotions.length})</span>
               <span className="link-arrow">→</span>
             </Link>

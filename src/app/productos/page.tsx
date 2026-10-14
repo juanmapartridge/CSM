@@ -39,7 +39,7 @@ function ProductosContent() {
   }, [searchParams]);
 
   useEffect(() => {
-    fetch('/api/products')
+    fetch(`/api/products?t=${Date.now()}`, { cache: 'no-store' })
       .then(res => res.json())
       .then(data => {
         setProducts(data);
