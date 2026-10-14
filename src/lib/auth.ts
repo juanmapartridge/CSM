@@ -43,7 +43,7 @@ export function verifySessionToken(token: string | null | undefined): boolean {
   }
 }
 
-// Valida si la contraseña ingresada coincide con la contraseña configurada
+// Valida si la contraseña ingresada coincide con la contraseña configurada.
 export function validatePassword(inputPassword: string): boolean {
   const cleanInput = (inputPassword || '').trim();
   if (!cleanInput) return false;
