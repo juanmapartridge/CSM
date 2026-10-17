@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 export interface Product {
   id: string;
@@ -27,6 +28,11 @@ export default function ProductCard({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Obtener todas las fotos del producto (hasta 3)
   const rawPhotos: string[] = (Array.isArray(product.images) && product.images.length > 0)
@@ -262,7 +268,7 @@ export default function ProductCard({ product }: { product: Product }) {
           Permite visualizar en gran tamaño todas las fotos (hasta 3),
           con animación, galería de miniaturas, detalles y compra rápida
          ======================================================== */}
-      {isModalOpen && (
+      {isModalOpen && mounted && createPortal(
         <div 
           className="product-focus-modal-overlay" 
           onClick={closeModal}
@@ -274,12 +280,13 @@ export default function ProductCard({ product }: { product: Product }) {
             className="product-focus-modal-container animate-modal-zoom"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Botón de cierre */}
+            {/* Botón de cierre (cruz visible en desktop y fija en celular) */}
             <button 
               type="button" 
               className="modal-close-trigger"
               onClick={closeModal}
               aria-label="Cerrar vista de producto"
+              title="Cerrar vista (Esc)"
             >
               ✕
             </button>
@@ -459,10 +466,23 @@ export default function ProductCard({ product }: { product: Product }) {
                 <div className="modal-guarantee-note">
                   <span>Envíos a todo el país • Coordinación directa con atención al cliente</span>
                 </div>
+
+                {/* Botón inferior para cerrar la vista */}
+                <div className="modal-footer-close-bar">
+                  <button 
+                    type="button" 
+                    className="modal-secondary-close-btn"
+                    onClick={closeModal}
+                    aria-label="Cerrar vista de producto"
+                  >
+                    <span>✕ Cerrar vista de producto</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
