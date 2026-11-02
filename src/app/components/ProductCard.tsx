@@ -145,6 +145,7 @@ export default function ProductCard({ product }: { product: Product }) {
             className="card-image zoomable-photo"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             loading="lazy"
+            unoptimized
           />
 
           {/* Overlay interactivo para agrandar foto */}
@@ -303,6 +304,7 @@ export default function ProductCard({ product }: { product: Product }) {
                     height={800}
                     className="modal-main-image"
                     priority
+                    unoptimized
                   />
 
                   {/* Flechas de navegación si hay más de 1 foto */}
@@ -350,6 +352,7 @@ export default function ProductCard({ product }: { product: Product }) {
                           width={90}
                           height={90}
                           className="thumb-image"
+                          unoptimized
                         />
                       </button>
                     ))}

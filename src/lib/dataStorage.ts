@@ -1,27 +1,51 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import os from 'os';
 import { resolveCategory } from './categories';
+import { supabaseAdmin } from './supabase';
 
 function withOfficialCategories(list: any[]): any[] {
   return list.map(p => ({ ...p, category: resolveCategory(p.category, p.name, p.subcategory) }));
 }
 
-const defaultDataFilePath = path.join(process.cwd(), 'src', 'data.json');
+function getDefaultDataFilePath(): string {
+  const csmData = path.join(process.cwd(), 'CSM', 'src', 'data.json');
+  if (fsSync.existsSync(csmData)) {
+    return csmData;
+  }
+  return path.join(process.cwd(), 'src', 'data.json');
+}
 const tmpDataFilePath = path.join(os.tmpdir(), 'csm_data.json');
 
 declare global {
   var __csm_memory_cache: any[] | undefined;
 }
 
-// Obtiene los artículos del catálogo
+// Obtiene los artículos del catálogo (Prioridad 1: Supabase DB permanente, Fallback: Local data.json)
 export async function getProductsData(): Promise<any[]> {
-  // 1. Si existe memoria global activa en tiempo de ejecución, priorizarla
+  // 1. Intentar leer de Supabase (Base de datos permanente)
+  try {
+    const { data: supaProducts, error } = await supabaseAdmin
+      .from('products')
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (!error && Array.isArray(supaProducts) && supaProducts.length > 0) {
+      const normalized = withOfficialCategories(supaProducts);
+      globalThis.__csm_memory_cache = normalized;
+      return [...normalized];
+    }
+  } catch (supaErr) {
+    // Si la tabla no está creada aún o falla la red, continuamos con el fallback local
+  }
+
+  // 2. Si existe memoria global activa en tiempo de ejecución
   if (globalThis.__csm_memory_cache && Array.isArray(globalThis.__csm_memory_cache) && globalThis.__csm_memory_cache.length > 0) {
     return [...globalThis.__csm_memory_cache];
   }
 
-  // 2. Si existe archivo temporal actualizado en tmp (serverless), priorizarlo
+  // 3. Si existe archivo temporal en tmp (serverless local)
   try {
     const tmpData = await fs.readFile(tmpDataFilePath, 'utf8');
     const parsed = JSON.parse(tmpData);
@@ -30,13 +54,11 @@ export async function getProductsData(): Promise<any[]> {
       globalThis.__csm_memory_cache = normalized;
       return [...normalized];
     }
-  } catch {
-    // No existe o no se pudo leer tmp, continuamos
-  }
+  } catch {}
 
-  // 3. Leer de src/data.json empaquetado en el build
+  // 4. Leer de src/data.json empaquetado
   try {
-    const rawData = await fs.readFile(defaultDataFilePath, 'utf8');
+    const rawData = await fs.readFile(getDefaultDataFilePath(), 'utf8');
     const parsed = JSON.parse(rawData);
     const normalized = withOfficialCategories(parsed);
     globalThis.__csm_memory_cache = normalized;
@@ -50,25 +72,21 @@ export async function getProductsData(): Promise<any[]> {
   }
 }
 
-// Guarda los artículos del catálogo
+// Guarda los artículos del catálogo tanto en memoria como en disco y Supabase
 export async function saveProductsData(products: any[]): Promise<boolean> {
   const normalized = withOfficialCategories(products);
   globalThis.__csm_memory_cache = normalized;
   const jsonContent = JSON.stringify(normalized, null, 2);
 
-  // 1. Guardar en src/data.json (funciona en entorno local / servidores con disco persistente)
+  // 1. Guardar en src/data.json (local / servidores con disco persistente)
   try {
-    await fs.writeFile(defaultDataFilePath, jsonContent, 'utf8');
-  } catch (err: any) {
-    // En Vercel / serverless el sistema de archivos principal es de solo lectura (EROFS)
-  }
+    await fs.writeFile(getDefaultDataFilePath(), jsonContent, 'utf8');
+  } catch (err: any) {}
 
-  // 2. Guardar en tmp para entornos serverless (como Vercel)
+  // 2. Guardar en tmp
   try {
     await fs.writeFile(tmpDataFilePath, jsonContent, 'utf8');
-  } catch {
-    // Si falla tmp, ya queda guardado en globalThis.__csm_memory_cache
-  }
+  } catch {}
 
   return true;
 }

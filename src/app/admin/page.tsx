@@ -154,6 +154,55 @@ export default function AdminPanel() {
     }));
   };
 
+  // Optimización y compresión rápida en cliente para que las fotos suban al instante
+  const compressImageFile = async (file: File, maxDimension = 1400, quality = 0.85): Promise<File> => {
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+      return file;
+    }
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new (window as any).Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDimension || height > maxDimension) {
+            if (width > height) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            } else {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return resolve(file);
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) return resolve(file);
+              const cleanFileName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+              const optimizedFile = new File([blob], cleanFileName, {
+                type: 'image/jpeg',
+                lastModified: Date.now(),
+              });
+              resolve(optimizedFile);
+            },
+            'image/jpeg',
+            quality
+          );
+        };
+        img.onerror = () => resolve(file);
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = () => resolve(file);
+      reader.readAsDataURL(file);
+    });
+  };
+
   // Subida de múltiples fotos simultáneas (hasta 3)
   const handleBatchPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -163,7 +212,8 @@ export default function AdminPanel() {
     const data = new FormData();
     const count = Math.min(files.length, 3);
     for (let i = 0; i < count; i++) {
-      data.append('files', files[i]);
+      const optimized = await compressImageFile(files[i]);
+      data.append('files', optimized);
     }
 
     try {
@@ -203,8 +253,9 @@ export default function AdminPanel() {
     if (!file) return;
 
     setUploadingImage(true);
+    const optimized = await compressImageFile(file);
     const data = new FormData();
-    data.append('file', file);
+    data.append('file', optimized);
 
     try {
       const res = await fetch('/api/upload', {

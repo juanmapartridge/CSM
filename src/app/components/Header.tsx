@@ -570,6 +570,7 @@ export default function Header() {
                         width={70} 
                         height={70} 
                         className="cart-thumb-img"
+                        unoptimized
                       />
                     </div>
                     <div className="cart-item-info">

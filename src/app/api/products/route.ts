@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getProductsData, saveProductsData } from '@/lib/dataStorage';
 import { isAuthenticatedServer } from '@/lib/auth';
+import { supabaseAdmin } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -36,10 +37,36 @@ export async function POST(request: Request) {
     // Generación de ID único
     const newProduct = {
       ...body,
-      id: body.id || `csm-${Date.now()}`
+      id: body.id ? String(body.id) : `csm-${Date.now()}`
     };
+
+    // 1. Guardar en Supabase permanente si la tabla está disponible
+    try {
+      await supabaseAdmin.from('products').upsert({
+        id: newProduct.id,
+        code: newProduct.code || null,
+        name: newProduct.name,
+        description: newProduct.description || null,
+        price: Number(newProduct.price) || 0,
+        originalPrice: newProduct.originalPrice ? Number(newProduct.originalPrice) : null,
+        stock: Number(newProduct.stock) || 0,
+        qty: Number(newProduct.qty) || Number(newProduct.stock) || 0,
+        category: newProduct.category || 'DECO',
+        subcategory: newProduct.subcategory || null,
+        brand: newProduct.brand || null,
+        color: newProduct.color || null,
+        size: newProduct.size || null,
+        supplier: newProduct.supplier || null,
+        image: newProduct.image || '/images/bazar_cutlery.jpg',
+        images: Array.isArray(newProduct.images) ? newProduct.images : [newProduct.image || '/images/bazar_cutlery.jpg'],
+        isPromotion: Boolean(newProduct.isPromotion)
+      });
+    } catch (supaErr) {
+      console.warn('Advertencia al insertar en Supabase:', supaErr);
+    }
     
-    products.push(newProduct);
+    // 2. Guardar en caché y archivo local
+    products.unshift(newProduct);
     await saveProductsData(products);
     
     try {
@@ -78,7 +105,33 @@ export async function PUT(request: Request) {
     }
 
     if (index !== -1) {
-      products[index] = { ...products[index], ...body };
+      const updatedItem = { ...products[index], ...body };
+      products[index] = updatedItem;
+
+      // 1. Actualizar en Supabase permanente
+      try {
+        await supabaseAdmin.from('products').update({
+          code: updatedItem.code || null,
+          name: updatedItem.name,
+          description: updatedItem.description || null,
+          price: Number(updatedItem.price) || 0,
+          originalPrice: updatedItem.originalPrice ? Number(updatedItem.originalPrice) : null,
+          stock: Number(updatedItem.stock) || 0,
+          qty: Number(updatedItem.qty) || Number(updatedItem.stock) || 0,
+          category: updatedItem.category || 'DECO',
+          subcategory: updatedItem.subcategory || null,
+          brand: updatedItem.brand || null,
+          color: updatedItem.color || null,
+          size: updatedItem.size || null,
+          supplier: updatedItem.supplier || null,
+          image: updatedItem.image || '/images/bazar_cutlery.jpg',
+          images: Array.isArray(updatedItem.images) ? updatedItem.images : [updatedItem.image || '/images/bazar_cutlery.jpg'],
+          isPromotion: Boolean(updatedItem.isPromotion)
+        }).eq('id', updatedItem.id);
+      } catch (supaErr) {
+        console.warn('Advertencia al actualizar en Supabase:', supaErr);
+      }
+
       await saveProductsData(products);
 
       try {
@@ -111,8 +164,15 @@ export async function DELETE(request: Request) {
     
     if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 });
 
+    // 1. Eliminar de Supabase permanente
+    try {
+      await supabaseAdmin.from('products').delete().eq('id', id);
+    } catch (supaErr) {
+      console.warn('Advertencia al eliminar en Supabase:', supaErr);
+    }
+
     let products = await getProductsData();
-    products = products.filter((p: any) => p.id !== id);
+    products = products.filter((p: any) => String(p.id) !== String(id));
     await saveProductsData(products);
     
     try {
