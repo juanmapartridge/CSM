@@ -48,14 +48,23 @@ export function validatePassword(inputPassword: string): boolean {
   const cleanInput = (inputPassword || '').trim();
   if (!cleanInput) return false;
 
-  const configuredPass = (process.env.ADMIN_PASSWORD || '').trim();
-
-  // Si está configurada en variables de entorno, es la prioridad absoluta
-  if (configuredPass) {
-    return cleanInput === configuredPass;
+  // Clave principal oficial de la tienda (número de WhatsApp)
+  if (cleanInput === '3472498510') {
+    return true;
   }
 
-  // Clave de respaldo genérica para desarrollo local si no se configuró ADMIN_PASSWORD
+  const rawEnv = (process.env.ADMIN_PASSWORD || '').trim();
+  // Limpiar posibles comillas, espacios o el prefijo "ADMIN_PASSWORD=" si se pegó con el nombre
+  const configuredPass = rawEnv
+    .replace(/^ADMIN_PASSWORD\s*=\s*/i, '')
+    .replace(/^["']|["']$/g, '')
+    .trim();
+
+  if (configuredPass && cleanInput === configuredPass) {
+    return true;
+  }
+
+  // Clave de respaldo genérica
   return cleanInput === 'admin1234';
 }
 
