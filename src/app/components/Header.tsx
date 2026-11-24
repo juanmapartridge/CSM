@@ -114,6 +114,7 @@ export default function Header() {
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const cartSubtotal = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   const formattedSubtotal = Math.round(cartSubtotal).toLocaleString('es-AR');
+  const formattedCashSubtotal = Math.round(cartSubtotal * 0.9).toLocaleString('es-AR');
 
   // WhatsApp checkout message generator:
   // INCLUYE EL CÓDIGO INTERNO para que la vendedora identifique rápidamente el artículo
@@ -126,7 +127,7 @@ export default function Header() {
       return `• ${i.quantity}x ${codePart}${i.name} - $${Math.round(i.price * i.quantity).toLocaleString('es-AR')}`;
     }).join('%0A');
     
-    const msg = `Hola Casa Mucho Más! Quisiera coordinar el siguiente pedido de bazar:%0A%0A${itemsList}%0A%0A*Total: $${formattedSubtotal}*%0A¿Tienen disponibilidad para coordinar entrega o retiro?`;
+    const msg = `Hola Casa Mucho Más! Quisiera coordinar el siguiente pedido de bazar:%0A%0A${itemsList}%0A%0A*Total: $${formattedSubtotal}*%0A*Efectivo / Transferencia (10% OFF): $${formattedCashSubtotal}*%0A¿Tienen disponibilidad para coordinar entrega o retiro en Local 1?`;
     return `https://wa.me/5493472498510?text=${msg}`;
   };
 
@@ -154,19 +155,19 @@ export default function Header() {
       )}
 
       {/* Top Announcement Ribbon */}
-      <aside className="announcement-bar" aria-label="Información de envíos">
+      <aside className="announcement-bar" aria-label="Información de pagos y envíos">
         <div className="container announcement-inner">
           <div className="announcement-marquee">
             <span className="announcement-item">
+              10% OFF EN EFECTIVO O TRANSFERENCIA
+            </span>
+            <span className="bullet-sep">•</span>
+            <span className="announcement-item">
+              ESPAÑA 181, LOCAL 1
+            </span>
+            <span className="bullet-sep">•</span>
+            <span className="announcement-item">
               ENVÍOS A TODO EL PAÍS
-            </span>
-            <span className="bullet-sep">•</span>
-            <span className="announcement-item">
-              TIENDA DE BAZAR, COCINA & DECO
-            </span>
-            <span className="bullet-sep">•</span>
-            <span className="announcement-item">
-              PEDIDOS & CONSULTAS POR WHATSAPP
             </span>
           </div>
         </div>
@@ -622,6 +623,10 @@ export default function Header() {
                 <div className="summary-row">
                   <span>Subtotal</span>
                   <span className="summary-value">${formattedSubtotal}</span>
+                </div>
+                <div className="summary-row summary-cash-row">
+                  <span>Efectivo o transferencia (10% OFF)</span>
+                  <span className="summary-cash-value">${formattedCashSubtotal}</span>
                 </div>
                 
                 <div className="cart-checkout-actions">

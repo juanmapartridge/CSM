@@ -27,7 +27,7 @@ export default async function Home() {
         <div className="hero-banner-img-wrapper">
           <Image
             src="/images/casam_hero_banner.jpg"
-            alt="CasaM — España 181, Local 02"
+            alt="CasaM — España 181, Local 1"
             fill
             priority
             style={{ objectFit: 'cover', objectPosition: 'center 48%' }}

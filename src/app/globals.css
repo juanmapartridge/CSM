@@ -824,6 +824,19 @@ p {
   color: var(--text-main);
 }
 
+.summary-cash-row {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #2d6a4f;
+  font-weight: 500;
+}
+
+.summary-cash-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2d6a4f;
+}
+
 .summary-value {
   font-size: 1.35rem;
   font-weight: 700;
@@ -1476,6 +1489,18 @@ p {
   margin-top: auto;
   padding-top: 6px;
   border-top: 1px dashed var(--border-light);
+}
+
+.card-cash-discount {
+  margin: 4px 0 0 0;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: #2d6a4f;
+  font-weight: 500;
+}
+
+.card-cash-discount strong {
+  font-weight: 700;
 }
 
 .price-main-group {
@@ -3575,6 +3600,30 @@ html, body { overflow-x: hidden; max-width: 100%; }
 
 .modal-pricing-box {
   margin-bottom: 14px;
+}
+
+.modal-cash-discount {
+  margin-top: 8px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background-color: #edf7f1;
+  border: 1px solid #cce7d7;
+  color: #1f5c3f;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.modal-cash-discount strong {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.modal-cash-discount span {
+  font-weight: 700;
 }
 
 .modal-price-row {

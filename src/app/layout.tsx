@@ -90,6 +90,8 @@ export default function RootLayout({
             <div className="footer-col">
               <h4 className="footer-heading">Atención & Envíos</h4>
               <ul className="footer-links">
+                <li><span><strong>10% OFF</strong> en efectivo o transferencia</span></li>
+                <li><span>España 181, Local 1</span></li>
                 <li><span>Envíos a todo el país</span></li>
                 <li><span>Pedidos por WhatsApp</span></li>
                 <li><span>Todos los métodos de pago</span></li>
@@ -119,9 +121,11 @@ export default function RootLayout({
               © 2026 Casa Mucho Más. Catálogo y Tienda Online.
             </p>
             <div className="footer-bottom-badges">
-              <span>Envíos a Todo el País</span>
+              <span>España 181, Local 1</span>
               <span>•</span>
-              <span>Atención por WhatsApp</span>
+              <span>10% OFF Efectivo / Transferencia</span>
+              <span>•</span>
+              <span>Envíos a Todo el País</span>
             </div>
           </div>
         </footer>
