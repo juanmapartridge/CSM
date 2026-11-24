@@ -730,6 +730,10 @@ p {
   object-fit: cover;
 }
 
+#nl-badge-frame {
+  display: none !important;
+}
+
 .cart-item-info {
   flex: 1;
   display: flex;
