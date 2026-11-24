@@ -857,9 +857,15 @@ p {
 .hero-banner-img-wrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 1600 / 669;
-  max-height: 560px;
+  aspect-ratio: 16 / 9;
+  max-height: 580px;
   overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .hero-banner-img-wrapper {
+    aspect-ratio: 5 / 4;
+  }
 }
 
 .hero-banner-overlay {
