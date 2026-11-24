@@ -130,7 +130,11 @@ function ProductosContent() {
 
         {/* Categorías dinámicas */}
         <div className="catalog-filters-scroll" role="tablist">
-          {dynamicCategories.map(cat => {
+          {dynamicCategories.filter(cat => {
+            if (cat === 'Todos') return true;
+            if (cat === 'SALE') return products.some(p => p.isPromotion || (p.originalPrice && p.originalPrice > p.price));
+            return products.some(p => norm(p.category) === norm(cat));
+          }).map(cat => {
             const isActive = norm(selectedCategory) === norm(cat);
             const isSale = cat === 'SALE';
             const count = cat === 'Todos' 

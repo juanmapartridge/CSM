@@ -16,6 +16,10 @@ export default async function Home() {
     categoryCounts[cat] = products.filter(p => norm(p.category) === norm(cat)).length;
   });
 
+  // Mostrar categorías con productos (o todas si no hay ninguna cargada)
+  const activeCategories = STORE_CATEGORIES.filter(cat => (categoryCounts[cat] || 0) > 0);
+  const displayCategories = activeCategories.length > 0 ? activeCategories : STORE_CATEGORIES;
+
   return (
     <div className="home-page">
       {/* Hero Banner */}
@@ -44,7 +48,7 @@ export default async function Home() {
           <Link href="/productos" className="category-capsule active-capsule">
             <span className="capsule-label">Todos</span>
           </Link>
-          {STORE_CATEGORIES.map((cat) => (
+          {displayCategories.map((cat) => (
             <Link 
               key={cat} 
               href={`/productos?cat=${encodeURIComponent(cat)}`} 
@@ -92,7 +96,7 @@ export default async function Home() {
         </div>
 
         <div className="category-grid-home">
-          {STORE_CATEGORIES.map((cat) => {
+          {displayCategories.map((cat) => {
             const meta = CATEGORIES_META[cat];
             const count = categoryCounts[cat] || 0;
 

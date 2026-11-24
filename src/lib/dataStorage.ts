@@ -31,7 +31,7 @@ export async function getProductsData(): Promise<any[]> {
       .select('*')
       .order('id', { ascending: true });
 
-    if (!error && Array.isArray(supaProducts) && supaProducts.length > 0) {
+    if (!error && Array.isArray(supaProducts)) {
       const normalized = withOfficialCategories(supaProducts);
       globalThis.__csm_memory_cache = normalized;
       return [...normalized];

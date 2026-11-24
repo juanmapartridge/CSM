@@ -1,4 +1,4 @@
-export const STORE_CATEGORIES = ['COCINA', 'BAÑO', 'DECO', 'TEXTIL HOME', 'AROMAS', 'ALFOMBRAS'] as const;
+export const STORE_CATEGORIES = ['NAVIDAD', 'COCINA', 'BAÑO', 'DECO', 'TEXTIL HOME', 'AROMAS', 'ALFOMBRAS'] as const;
 export type StoreCategory = typeof STORE_CATEGORIES[number];
 
 export interface CategoryMeta {
@@ -11,6 +11,14 @@ export interface CategoryMeta {
 }
 
 export const CATEGORIES_META: Record<StoreCategory, CategoryMeta> = {
+  'NAVIDAD': {
+    name: 'NAVIDAD',
+    slug: 'NAVIDAD',
+    icon: '',
+    image: '/images/bazar_vase.jpg',
+    tagline: 'Colección Fiestas & Magia',
+    description: 'Árboles, pinos decorativos, coronas aterciopeladas, cascanueces y detalles festivos para tu hogar.'
+  },
   'COCINA': {
     name: 'COCINA',
     slug: 'COCINA',
@@ -73,6 +81,7 @@ export function norm(s: unknown): string {
 
 // Mapeo directo de categorías viejas / del backup
 const DIRECT_MAP: Record<string, StoreCategory> = {
+  'NAVIDAD': 'NAVIDAD',
   'COCINA': 'COCINA', 'KITCHEN': 'COCINA', 'DECOMADERA': 'COCINA',
   'BANO': 'BAÑO', 'BAÑO': 'BAÑO',
   'DECO': 'DECO', 'BANDEJAS': 'DECO',
