@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { getCashDiscountPercent } from '@/lib/categories';
 
 export interface Product {
   id: string;
@@ -91,8 +92,9 @@ export default function ProductCard({ product }: { product: Product }) {
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
+  const cashDiscountPct = getCashDiscountPercent(product.category);
   const formattedPrice = Math.round(product.price).toLocaleString('es-AR');
-  const formattedCashPrice = Math.round(product.price * 0.9).toLocaleString('es-AR');
+  const formattedCashPrice = Math.round(product.price * (1 - cashDiscountPct / 100)).toLocaleString('es-AR');
   const formattedOriginalPrice = product.originalPrice 
     ? Math.round(product.originalPrice).toLocaleString('es-AR') 
     : null;
@@ -238,7 +240,7 @@ export default function ProductCard({ product }: { product: Product }) {
               )}
             </div>
             <p className="card-cash-discount">
-              <strong>${formattedCashPrice}</strong> en efectivo o transf. (10% OFF)
+              <strong>${formattedCashPrice}</strong> en efectivo o transf. ({cashDiscountPct}% OFF)
             </p>
           </div>
 
@@ -393,7 +395,7 @@ export default function ProductCard({ product }: { product: Product }) {
                     )}
                   </div>
                   <div className="modal-cash-discount">
-                    <strong>${formattedCashPrice}</strong> abonando en efectivo o transferencia <span>(10% OFF)</span>
+                    <strong>${formattedCashPrice}</strong> abonando en efectivo o transferencia <span>({cashDiscountPct}% OFF)</span>
                   </div>
                 </div>
 
@@ -474,7 +476,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 </div>
 
                 <div className="modal-guarantee-note">
-                  <span>10% OFF en efectivo o transferencia • España 181, Local 1 • Envíos a todo el país</span>
+                  <span>{cashDiscountPct}% OFF en efectivo o transferencia • España 181, Local 1 • Envíos a todo el país</span>
                 </div>
 
                 {/* Botón inferior para cerrar la vista */}

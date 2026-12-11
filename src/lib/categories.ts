@@ -116,3 +116,7 @@ export function resolveCategory(category: unknown, name?: unknown, subcategory?:
   }
   return direct || 'DECO';
 }
+
+export function getCashDiscountPercent(category?: unknown): number {
+  return norm(category) === 'NAVIDAD' ? 15 : 10;
+}

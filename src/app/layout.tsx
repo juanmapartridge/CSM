@@ -90,6 +90,7 @@ export default function RootLayout({
             <div className="footer-col">
               <h4 className="footer-heading">Atención & Envíos</h4>
               <ul className="footer-links">
+                <li><span><strong>15% OFF</strong> en Navidad (efectivo / transf.)</span></li>
                 <li><span><strong>10% OFF</strong> en efectivo o transferencia</span></li>
                 <li><span>España 181, Local 1</span></li>
                 <li><span>Envíos a todo el país</span></li>
@@ -123,7 +124,7 @@ export default function RootLayout({
             <div className="footer-bottom-badges">
               <span>España 181, Local 1</span>
               <span>•</span>
-              <span>10% OFF Efectivo / Transferencia</span>
+              <span>15% OFF Navidad • 10% OFF Efectivo / Transf.</span>
               <span>•</span>
               <span>Envíos a Todo el País</span>
             </div>
