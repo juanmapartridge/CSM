@@ -41,28 +41,33 @@ export async function POST(request: Request) {
     };
 
     // 1. Guardar en Supabase permanente si la tabla está disponible
-    try {
-      await supabaseAdmin.from('products').upsert({
-        id: newProduct.id,
-        code: newProduct.code || null,
-        name: newProduct.name,
-        description: newProduct.description || null,
-        price: Number(newProduct.price) || 0,
-        originalPrice: newProduct.originalPrice ? Number(newProduct.originalPrice) : null,
-        stock: Number(newProduct.stock) || 0,
-        qty: Number(newProduct.qty) || Number(newProduct.stock) || 0,
-        category: newProduct.category || 'DECO',
-        subcategory: newProduct.subcategory || null,
-        brand: newProduct.brand || null,
-        color: newProduct.color || null,
-        size: newProduct.size || null,
-        supplier: newProduct.supplier || null,
-        image: newProduct.image || '/images/bazar_cutlery.jpg',
-        images: Array.isArray(newProduct.images) ? newProduct.images : [newProduct.image || '/images/bazar_cutlery.jpg'],
-        isPromotion: Boolean(newProduct.isPromotion)
-      });
-    } catch (supaErr) {
-      console.warn('Advertencia al insertar en Supabase:', supaErr);
+    const { error: supaErr } = await supabaseAdmin.from('products').upsert({
+      id: newProduct.id,
+      code: newProduct.code || null,
+      name: newProduct.name,
+      description: newProduct.description || null,
+      price: Number(newProduct.price) || 0,
+      originalPrice: newProduct.originalPrice ? Number(newProduct.originalPrice) : null,
+      stock: Number(newProduct.stock) || 0,
+      qty: Number(newProduct.qty) || Number(newProduct.stock) || 0,
+      category: newProduct.category || 'DECO',
+      subcategory: newProduct.subcategory || null,
+      brand: newProduct.brand || null,
+      color: newProduct.color || null,
+      size: newProduct.size || null,
+      supplier: newProduct.supplier || null,
+      image: newProduct.image || '/images/bazar_cutlery.jpg',
+      images: Array.isArray(newProduct.images) ? newProduct.images : [newProduct.image || '/images/bazar_cutlery.jpg'],
+      isPromotion: Boolean(newProduct.isPromotion)
+    });
+    if (supaErr) {
+      console.warn('Advertencia al insertar en Supabase:', supaErr.message);
+      if (process.env.VERCEL) {
+        return NextResponse.json(
+          { error: `No se pudo guardar en Supabase (${supaErr.message}). Revisá SUPABASE_SERVICE_ROLE_KEY.` },
+          { status: 500 }
+        );
+      }
     }
     
     // 2. Guardar en caché y archivo local
@@ -109,27 +114,32 @@ export async function PUT(request: Request) {
       products[index] = updatedItem;
 
       // 1. Actualizar en Supabase permanente
-      try {
-        await supabaseAdmin.from('products').update({
-          code: updatedItem.code || null,
-          name: updatedItem.name,
-          description: updatedItem.description || null,
-          price: Number(updatedItem.price) || 0,
-          originalPrice: updatedItem.originalPrice ? Number(updatedItem.originalPrice) : null,
-          stock: Number(updatedItem.stock) || 0,
-          qty: Number(updatedItem.qty) || Number(updatedItem.stock) || 0,
-          category: updatedItem.category || 'DECO',
-          subcategory: updatedItem.subcategory || null,
-          brand: updatedItem.brand || null,
-          color: updatedItem.color || null,
-          size: updatedItem.size || null,
-          supplier: updatedItem.supplier || null,
-          image: updatedItem.image || '/images/bazar_cutlery.jpg',
-          images: Array.isArray(updatedItem.images) ? updatedItem.images : [updatedItem.image || '/images/bazar_cutlery.jpg'],
-          isPromotion: Boolean(updatedItem.isPromotion)
-        }).eq('id', updatedItem.id);
-      } catch (supaErr) {
-        console.warn('Advertencia al actualizar en Supabase:', supaErr);
+      const { error: supaErr } = await supabaseAdmin.from('products').update({
+        code: updatedItem.code || null,
+        name: updatedItem.name,
+        description: updatedItem.description || null,
+        price: Number(updatedItem.price) || 0,
+        originalPrice: updatedItem.originalPrice ? Number(updatedItem.originalPrice) : null,
+        stock: Number(updatedItem.stock) || 0,
+        qty: Number(updatedItem.qty) || Number(updatedItem.stock) || 0,
+        category: updatedItem.category || 'DECO',
+        subcategory: updatedItem.subcategory || null,
+        brand: updatedItem.brand || null,
+        color: updatedItem.color || null,
+        size: updatedItem.size || null,
+        supplier: updatedItem.supplier || null,
+        image: updatedItem.image || '/images/bazar_cutlery.jpg',
+        images: Array.isArray(updatedItem.images) ? updatedItem.images : [updatedItem.image || '/images/bazar_cutlery.jpg'],
+        isPromotion: Boolean(updatedItem.isPromotion)
+      }).eq('id', updatedItem.id);
+      if (supaErr) {
+        console.warn('Advertencia al actualizar en Supabase:', supaErr.message);
+        if (process.env.VERCEL) {
+          return NextResponse.json(
+            { error: `No se pudo actualizar en Supabase (${supaErr.message}). Revisá SUPABASE_SERVICE_ROLE_KEY.` },
+            { status: 500 }
+          );
+        }
       }
 
       await saveProductsData(products);
@@ -165,10 +175,15 @@ export async function DELETE(request: Request) {
     if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 });
 
     // 1. Eliminar de Supabase permanente
-    try {
-      await supabaseAdmin.from('products').delete().eq('id', id);
-    } catch (supaErr) {
-      console.warn('Advertencia al eliminar en Supabase:', supaErr);
+    const { error: supaErr } = await supabaseAdmin.from('products').delete().eq('id', id);
+    if (supaErr) {
+      console.warn('Advertencia al eliminar en Supabase:', supaErr.message);
+      if (process.env.VERCEL) {
+        return NextResponse.json(
+          { error: `No se pudo eliminar en Supabase (${supaErr.message}). Revisá SUPABASE_SERVICE_ROLE_KEY.` },
+          { status: 500 }
+        );
+      }
     }
 
     let products = await getProductsData();

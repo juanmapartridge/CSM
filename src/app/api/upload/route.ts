@@ -49,6 +49,7 @@ export async function POST(request: Request) {
 
       // 1. Prioridad: Subida permanente a Supabase Storage (csm-photos)
       let supabaseUploaded = false;
+      let supabaseErrorMsg = '';
       try {
         const { data: uploadData, error: uploadErr } = await supabaseAdmin.storage
           .from('csm-photos')
@@ -66,12 +67,23 @@ export async function POST(request: Request) {
             uploadedUrls.push(urlData.publicUrl);
             supabaseUploaded = true;
           }
+        } else if (uploadErr) {
+          supabaseErrorMsg = uploadErr.message;
+          console.warn('Error al subir a Supabase Storage:', uploadErr.message);
         }
-      } catch (supaErr) {
+      } catch (supaErr: any) {
+        supabaseErrorMsg = supaErr?.message || 'Error de conexión con Supabase';
         console.warn('Error al subir a Supabase, intentando fallback:', supaErr);
       }
 
       if (supabaseUploaded) continue;
+
+      if (process.env.VERCEL) {
+        return NextResponse.json(
+          { error: `No se pudo guardar la foto en Supabase Storage (${supabaseErrorMsg || 'revisar SUPABASE_SERVICE_ROLE_KEY'}).` },
+          { status: 500 }
+        );
+      }
 
       // 2. Fallback: Guardar en disco local si Supabase no estuviera disponible
       try {

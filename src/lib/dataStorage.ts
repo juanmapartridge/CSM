@@ -3,7 +3,7 @@ import fsSync from 'fs';
 import path from 'path';
 import os from 'os';
 import { resolveCategory } from './categories';
-import { supabaseAdmin } from './supabase';
+import { supabase, supabaseAdmin, hasServiceRoleKey } from './supabase';
 
 function withOfficialCategories(list: any[]): any[] {
   return list.map(p => ({ ...p, category: resolveCategory(p.category, p.name, p.subcategory) }));
@@ -24,20 +24,26 @@ declare global {
 
 // Obtiene los artículos del catálogo (Prioridad 1: Supabase DB permanente, Fallback: Local data.json)
 export async function getProductsData(): Promise<any[]> {
-  // 1. Intentar leer de Supabase (Base de datos permanente)
-  try {
-    const { data: supaProducts, error } = await supabaseAdmin
-      .from('products')
-      .select('*')
-      .order('id', { ascending: true });
+  // 1. Intentar leer de Supabase (Service Role primero; si falla o no está, Anon Key)
+  const clients = hasServiceRoleKey ? [supabaseAdmin, supabase] : [supabase];
+  for (const client of clients) {
+    try {
+      const { data: supaProducts, error } = await client
+        .from('products')
+        .select('*')
+        .order('id', { ascending: true });
 
-    if (!error && Array.isArray(supaProducts)) {
-      const normalized = withOfficialCategories(supaProducts);
-      globalThis.__csm_memory_cache = normalized;
-      return [...normalized];
+      if (!error && Array.isArray(supaProducts)) {
+        const normalized = withOfficialCategories(supaProducts);
+        globalThis.__csm_memory_cache = normalized;
+        return [...normalized];
+      }
+      if (error) {
+        console.warn('Error leyendo productos desde Supabase:', error.message);
+      }
+    } catch (supaErr) {
+      // Continuar al siguiente cliente o fallback local
     }
-  } catch (supaErr) {
-    // Si la tabla no está creada aún o falla la red, continuamos con el fallback local
   }
 
   // 2. Si existe memoria global activa en tiempo de ejecución
